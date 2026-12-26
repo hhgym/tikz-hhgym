@@ -451,11 +451,6 @@
   astro sunset/.style={astro-purple, thick, mark=none},
   astro sun noon/.style={black!70, densely dashed, mark=none},
 }
-% \astrosite{<Name>}{lon=..., lat=..., height=..., tz=..., name=...}
-\newcommand\astrosite[2]{\astro@register{site}{#1}{#2}}
-% \astrotarget{<Name>}{coords={hh:mm:ss +dd:mm:ss}} oder {ra=..., dec=...}
-\newcommand\astrotarget[2]{\astro@register{target}{#1}{#2}}
-% Diagramme (in einer tikzpicture; pgfplots-Achsen)
 \newcommand\astrostaralt[3][]{\astro@call{staralt(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
 \newcommand\astrostartrack[3][]{\astro@call{startrack(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
 \newcommand\astrostarobs[3][]{\astro@call{starobs(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}

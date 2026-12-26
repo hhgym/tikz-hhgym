@@ -449,10 +449,12 @@ of STARALT, one line per object with name, right ascension and declination
 \hhgymMacroSection[subsubsection]{astrosite}
 \begin{NewMacroBox}{astrosite}{\marg{Name}\marg{lon=\dots, lat=\dots, height=\dots, tz=\dots, name=\dots}}
 \de{Legt einen Beobachtungsort an (Präambel oder Dokument).
-\cs{astrotarget}\marg{Name}\marg{coords=\{RA Dec\}} legt ebenso ein Ziel an.}
+\cs{astrotarget}\marg{Name}\marg{coords=\{RA Dec\}} legt ebenso ein Ziel an, mit \texttt{pm=\{RA~Dec\}} auch die Eigenbewegung in Bogensekunden je Jahr.
+Beide Befehle gehören zum Kern.}
 \en{Defines an observing site (preamble or document).
 \cs{astrotarget}\marg{name}\marg{coords=\{RA Dec\}} defines a target in the
-same way.}
+same way, with \texttt{pm=\{RA~Dec\}} also its proper motion in arcseconds per year.
+Both commands belong to the core.}
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]

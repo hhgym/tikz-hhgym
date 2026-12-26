@@ -13,7 +13,7 @@
 %% Fachgebiete als Bibliotheken: \usetikzastrolibrary{sky}
 %% (oder \usepackage[sky]{hhgym-astro}).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-astro}[2026/12/26 v0.18 Astronomie und Astrophysik mit TikZ]
+\ProvidesPackage{hhgym-astro}[2026/12/26 v0.19 Astronomie und Astrophysik mit TikZ]
 \RequirePackage{hhgym-base}[2026/12/26]
 \hhgym@useluacall
 \RequirePackage{tikz}
@@ -167,6 +167,12 @@
   unit/.code={\def\astro@ounit{#1}},
   .unknown/.code={\pgfqkeys{/astro}{\pgfkeyscurrentname={#1}}},
 }
+
+% Beobachtungsorte und Ziele (fuer sky, coordinates, sundial ...)
+% \astrosite{<Name>}{lon=..., lat=..., height=..., tz=..., name=...}
+\newcommand\astrosite[2]{\astro@register{site}{#1}{#2}}
+% \astrotarget{<Name>}{coords={RA Dec}, pm={RA Dec}, name=...} (J2000; pm in Bogensekunden je Jahr)
+\newcommand\astrotarget[2]{\astro@register{target}{#1}{#2}}
 
 % Messdaten und Anpassungen
 \newcommand\astrodata[2]{\astro@register{data}{#1}{#2}}

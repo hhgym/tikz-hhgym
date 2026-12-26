@@ -41,6 +41,8 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-dem.lua` | Höhenraster lesen (eigenes Format, SRTM, GeoTIFF, ESRI ASCII), Höhe an einem Punkt, GPX- und CSV-Wege; genutzt von hhgym-geo |
 | `hhgym-base-geodesy.lua` | UTM und Meldegitter (WGS 84), Meridiankonvergenz, Erdmagnetfeld (WMM2025), Horizont; genutzt von hhgym-geo |
 | `hhgym-base-sundial.lua` | Sonnenuhren: Stundenlinien, Datumslinien und Schattenpunkt auf beliebigen Ebenen, analemmatische Uhr; genutzt von hhgym-astro |
+| `hhgym-base-coordinates.lua` | Sternzeit (mittlere, scheinbare, Umkehrung), Umrechnung zwischen Horizont-, Stundenwinkel-, Äquator-, Ekliptik-, galaktischem und supergalaktischem System mit Präzession, Nutation und Aberration; genutzt von hhgym-astro |
+| `hhgym-base-projection.lua` | Netzentwürfe der ganzen Kugel (Hammer, Mollweide, Plattkarte); genutzt von hhgym-geo und hhgym-astro |
 | `hhgym-base-calendar.lua` | zwölf Kalender umrechnen, Osterdatum, Feiertage, Kalenderwoche; genutzt von hhgym-astro |
 | `hhgym-base-resultlines.lua` | lange Ergebnisse von `\hhgym@luacall` für pdfLaTeX in Zeilen teilen |
 | `hhgym-base-ephem.lua` | Mond (Meeus Kap. 47, vollständige Reihen), Sonne (VSOP87), Nutation, ΔT, Mondphasen und ihre Zeiten, Sonnen- und Mondfinsternisse, Konjunktionen, Oppositionen, größte Elongationen und Durchgänge, Galileische Monde (Meeus Kap. 44), Öffnung der Saturnringe, Saturnmonde zum Datum, Finsterniskarten (Erdellipsoid WGS 84) und Umstände am Ort, geozentrische Orte mit Lichtlaufzeit |

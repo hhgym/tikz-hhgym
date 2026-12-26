@@ -21,6 +21,10 @@
   least squares), \texttt{hhgym-base-plot} (bridge to pgfplots, CSV),
   \texttt{hhgym-base-model} (model registry), \texttt{hhgym-base-astrophys}
   (models) and \texttt{hhgym-base-radiation} (radiation, spectra, colours).}
+\item \de{\texttt{hhgym-base-coordinates} rechnet zwischen den Koordinatensystemen um; es nutzt die Örter von
+  \texttt{hhgym-base-observe} und \texttt{hhgym-base-ephem}, sodass alle Bibliotheken dieselben Werte zeigen.}
+  \en{\texttt{hhgym-base-coordinates} converts between the coordinate systems; it uses the positions of
+  \texttt{hhgym-base-observe} and \texttt{hhgym-base-ephem}, so all libraries show the same values.}
 \item \de{Die Bibliothek \texttt{sky} baut auf \textsf{hhgym-sphere} auf;
   alle \cs{geo}-Befehle stehen in \texttt{celestialscene} zur Verfügung.}
   \en{The library \texttt{sky} builds on \textsf{hhgym-sphere}; all

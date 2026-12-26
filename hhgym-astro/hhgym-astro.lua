@@ -1081,6 +1081,7 @@ require('hhgym-astro-compact')(A, { err = err, warn = warn, num = num, qty = qty
 require('hhgym-astro-solar')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 require('hhgym-astro-sundial')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 require('hhgym-astro-calendar')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
+require('hhgym-astro-coordinates')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 
 -- pos und dist: Lage der Beschriftungen in allen Bildern. Die Namen sind die Texte
 local Pl = require('hhgym-base-place')
@@ -1090,7 +1091,7 @@ for _, name in ipairs(K.splittop("orbitdraw,orbitpoint,orbitsectors,orbitarea,ho
   .. "observable,sunpath,equationoftime,analemma,daylength,suntimes,hrd,ppdot,transit,transitsketch,eclipsingbinary,"
   .. "rvcurve,pulsation,planetmr,transmission,rotationcurve,densityprofiles,sersic,bpt,jeans,scalefactor,distances,"
   .. "hubblediagram,densities,deceleration,lensimages,lensgeometry,microlensing,chirp,massradius,effpotential,sunspots,"
-  .. "sundial,sundialview,gnomon,shadowstick,yearcircle,butterfly,diffrotation,diffrotationdisk,limbdarkening,limbdisk,parker,parkerspiral")) do
+  .. "sundial,sundialview,coordsphere,coordmap,siderealclock,siderealday,gnomon,shadowstick,yearcircle,butterfly,diffrotation,diffrotationdisk,limbdarkening,limbdisk,parker,parkerspiral")) do
   local f = A[name]
   A[name] = function(...)
     local arg, pos, dist = { ... }, nil, nil

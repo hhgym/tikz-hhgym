@@ -8,6 +8,8 @@
 --   O.target(spec, reg)          Ziel: Stern-/Messiername, Koerper (sun, moon, jupiter, ceres ...),
 --                                "Name=RA Dec" (RA hh:mm:ss, Dec +dd:mm:ss; zwei Zahlen: Grad)
 --   O.altaz(tg, jd, site)        Hoehe, Azimut, Stundenwinkel (Mond topozentrisch)
+--   O.moved(tg, jd)              fester Ort (J2000) mit Eigenbewegung; O.precangles(jd) Praezessionswinkel
+--   O.refraction(alt, seen)      Hebung am Himmel zur wahren (seen: zur gesehenen) Hoehe
 --   O.airmass(alt)               Luftmasse nach Pickering (2002)
 --   O.night(jd, site)            Sonnenunter-/aufgang und Daemmerungen um die Nacht nach jd
 --   O.riseset(tg, jd, site)      Auf-, Untergang, Kulmination am Ortstag von jd
@@ -131,6 +133,22 @@ O.stars = {
   {"Scheat", 345.9438, 28.0828, 2.42},
   {"Markab", 346.1904, 15.2053, 2.49},
 }
+-- Eigenbewegung dieser Sterne (Bogensekunden je Jahr in RA * cos Dec und Dec) ab 0,1"; dieselbe Quelle
+O.propermotions = {
+  ["alpheratz"] = { 0.136, -0.163 }, ["caph"] = { 0.525, -0.181 }, ["ankaa"] = { 0.203, -0.396 },
+  ["diphda"] = { 0.234, 0.033 }, ["mirach"] = { 0.178, -0.114 }, ["achernar"] = { 0.095, -0.035 },
+  ["hamal"] = { 0.19, -0.148 }, ["aldebaran"] = { 0.063, -0.19 }, ["capella"] = { 0.076, -0.425 },
+  ["elnath"] = { 0.022, -0.175 }, ["sirius"] = { -0.553, -1.205 }, ["castor"] = { -0.171, -0.098 },
+  ["procyon"] = { -0.71, -1.023 }, ["pollux"] = { -0.628, -0.046 }, ["miaplacidus"] = { -0.162, 0.108 },
+  ["regulus"] = { -0.248, 0.006 }, ["dubhe"] = { -0.119, -0.067 }, ["zosma"] = { 0.142, -0.13 },
+  ["denebola"] = { -0.497, -0.114 }, ["gienah"] = { -0.161, 0.023 }, ["gacrux"] = { 0.023, -0.262 },
+  ["alioth"] = { 0.112, -0.006 }, ["mizar"] = { 0.122, -0.02 }, ["alkaid"] = { -0.122, -0.011 },
+  ["menkent"] = { -0.519, -0.519 }, ["arcturus"] = { -1.093, -1.998 },
+  ["rigilkentaurus"] = { -3.642, 0.699 }, ["alphecca"] = { 0.121, -0.089 }, ["sabik"] = { 0.039, 0.098 },
+  ["rasalhague"] = { 0.12, -0.226 }, ["kausaustralis"] = { -0.038, -0.124 }, ["vega"] = { 0.202, 0.286 },
+  ["altair"] = { 0.538, 0.386 }, ["alderamin"] = { 0.151, 0.049 }, ["alnair"] = { 0.129, -0.151 },
+  ["fomalhaut"] = { 0.333, -0.165 }, ["scheat"] = { 0.189, 0.137 },
+}
 -- Messierobjekte (Name, RA, Dec J2000, Bezeichnung)
 O.messier = {
   { "M1", 83.6329, 22.0145, "Krebsnebel" }, { "M8", 270.9042, -24.3867, "Lagunennebel" },
@@ -149,7 +167,8 @@ local catalog
 local function cat()
   if catalog then return catalog end
   catalog = {}
-  for _, s in ipairs(O.stars) do catalog[key(s[1])] = { name = s[1], ra = s[2], dec = s[3], mag = s[4] } end
+  for _, s in ipairs(O.stars) do catalog[key(s[1])] = { name = s[1], ra = s[2], dec = s[3], mag = s[4],
+    pm = O.propermotions[key(s[1])] } end
   for _, s in ipairs(O.messier) do catalog[key(s[1])] = { name = s[1], ra = s[2], dec = s[3], label = s[4] } end
   return catalog
 end
@@ -176,19 +195,21 @@ local function sexa(s)
   return sign * ((p[1] or 0) + (p[2] or 0) / 60 + (p[3] or 0) / 3600), #p
 end
 O.sexa = sexa
--- "RA Dec" in einem der Formate -> ra, dec (Grad)
-function O.parsecoords(s)
+-- "RA Dec" in einem der Formate -> ra, dec (Grad); hours = false: die erste
+-- Zahl ist auch sexagesimal ein Winkel in Grad (Laenge, Azimut)
+function O.parsecoords(s, hours)
+  local h = hours == false and 1 or 15
   s = K.trim(tostring(s)):gsub(",", " ")
   local toks = {}
   for x in s:gmatch("%S+") do toks[#toks + 1] = x end
   if #toks == 2 then
     local a, b = toks[1], toks[2]
-    if a:find("[:hH]") then return sexa(a) * 15, sexa(b) end
+    if a:find("[:hH]") then return sexa(a) * h, sexa(b) end
     return tonumber(a), tonumber(b)
   elseif #toks == 6 then
-    return sexa(toks[1] .. " " .. toks[2] .. " " .. toks[3]) * 15, sexa(toks[4] .. " " .. toks[5] .. " " .. toks[6])
+    return sexa(toks[1] .. " " .. toks[2] .. " " .. toks[3]) * h, sexa(toks[4] .. " " .. toks[5] .. " " .. toks[6])
   elseif #toks == 4 then
-    return sexa(toks[1] .. " " .. toks[2]) * 15, sexa(toks[3] .. " " .. toks[4])
+    return sexa(toks[1] .. " " .. toks[2]) * h, sexa(toks[3] .. " " .. toks[4])
   end
   error("Koordinaten '" .. s .. "' nicht lesbar", 0)
 end
@@ -229,23 +250,38 @@ function O.target(spec, reg)
     if m.coords then ra, dec = O.parsecoords(m.coords)
     else ra, dec = sexa(m.ra), sexa(m.dec)
       if tostring(m.ra):find("[:hH ]") then ra = ra * 15 end end
-    return { name = m.name or r[1], kind = "fixed", ra = ra, dec = dec }
+    local pm
+    if m.pm then
+      local a, b = tostring(m.pm):match("^%s*(%S+)[%s,;]+(%S+)%s*$")
+      pm = { K.eval(a) or 0, K.eval(b) or 0 }
+    end
+    return { name = m.name or r[1], kind = "fixed", ra = ra, dec = dec, pm = pm }
   end
   local k = key(spec)
   k = bodyalias[k] or k
   if bodies[k] then return { name = spec, kind = "body", key = k } end
   local c2 = cat()[k]
-  if c2 then return { name = c2.name, kind = "fixed", ra = c2.ra, dec = c2.dec } end
-  if A.bodydata and pcall(A.bodydata, k) then return { name = spec, kind = "body", key = k } end
+  if c2 then return { name = c2.name, kind = "fixed", ra = c2.ra, dec = c2.dec, pm = c2.pm } end
+  local ok, small = pcall(A.bodydata, k)
+  if ok and small then return { name = spec, kind = "body", key = k } end
   error("Ziel '" .. spec .. "' unbekannt", 0)
 end
 
 -- Praezession J2000 -> Datum (Meeus 21.2/21.3)
-function O.precess(ra, dec, jd)
+function O.precangles(jd)                -- zeta, z, theta (Grad)
   local T = (jd - 2451545) / 36525
-  local z1 = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T ^ 3) / 3600
-  local z2 = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T ^ 3) / 3600
-  local th = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T ^ 3) / 3600
+  return (2306.2181 * T + 0.30188 * T * T + 0.017998 * T ^ 3) / 3600,
+    (2306.2181 * T + 1.09468 * T * T + 0.018203 * T ^ 3) / 3600,
+    (2004.3109 * T - 0.42665 * T * T - 0.041833 * T ^ 3) / 3600
+end
+-- Ort eines festen Ziels (Aequinoktium J2000) mit Eigenbewegung bis jd
+function O.moved(tg, jd)
+  if not tg.pm then return tg.ra, tg.dec end
+  local y = (jd - 2451545) / 365.25 / 3600
+  return tg.ra + tg.pm[1] * y / cd(tg.dec), tg.dec + tg.pm[2] * y
+end
+function O.precess(ra, dec, jd)
+  local z1, z2, th = O.precangles(jd)
   local A_ = cd(dec) * sd(ra + z1)
   local B = cd(th) * cd(dec) * cd(ra + z1) - sd(th) * sd(dec)
   local C = sd(th) * cd(dec) * cd(ra + z1) + cd(th) * sd(dec)
@@ -254,7 +290,10 @@ end
 
 -- RA/Dec des Datums (Mond: topozentrisch, wenn site gegeben)
 function O.radec(tg, jd, site)
-  if tg.kind == "fixed" then return O.precess(tg.ra, tg.dec, jd) end
+  if tg.kind == "fixed" then
+    local ra, dec = O.moved(tg, jd)
+    return O.precess(ra, dec, jd)
+  end
   local eps = E.trueobliquity(jd)
   local lon, lat, r
   if tg.key == "sun" then lon, lat = E.sun(jd)
@@ -286,6 +325,13 @@ function O.sunalt(jd, site) return (O.altaz({ kind = "body", key = "sun" }, jd, 
 function O.airmass(alt)
   if alt <= 0 then return nil end
   return 1 / sd(alt + 244 / (165 + 47 * alt ^ 1.1))
+end
+-- Refraktion (Grad) bei 1010 hPa und 10 Grad Celsius: zur wahren Hoehe (Saemundsson), mit
+-- seen = true zur gesehenen Hoehe (Bennett); unter -1 Grad 0 (Meeus Kap. 16)
+function O.refraction(alt, seen)
+  if alt < -1 then return 0 end
+  if seen then return math.max(0, 1 / (60 * math.tan(rad(alt + 7.31 / (alt + 4.4))))) end
+  return math.max(0, 1.02 / (60 * math.tan(rad(alt + 10.3 / (alt + 5.11)))))
 end
 -- Hoehe zur Luftmasse (Umkehrung durch Bisektion)
 function O.altforairmass(X)

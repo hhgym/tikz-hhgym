@@ -1,0 +1,518 @@
+% hhgym-astro, Bibliothek / library coordinates
+\hhgymLibrarySection{coordinates}{\de{Sternzeit und Koordinatensysteme}\en{sidereal time and coordinate systems}}\label{sec:coordinates}
+\de{Wo steht ein Himmelskörper zu einer bestimmten Zeit an einem bestimmten Ort, und wie rechnet man seine Koordinaten
+von einem System in ein anderes um? Die Bibliothek gibt Sternzeiten und Koordinaten als Werte und Tabellen aus, zeigt
+den Rechenweg Schritt für Schritt und zeichnet die Systeme auf der Himmelskugel und auf Karten des ganzen Himmels.}\en{Where is a celestial body at a given time and place, and how are its coordinates converted from one system to another?
+The library gives sidereal times and coordinates as values and tables, shows the working step by step, and draws the
+systems on the celestial sphere and on maps of the whole sky.}
+
+\begin{tkzltxexample}[]
+\usepackage[coordinates]{hhgym-astro}
+\usetikzastrolibrary{coordinates}
+\end{tkzltxexample}
+
+\subsection{\de{Systeme, Ziele, Zeiten}\en{Systems, targets, times}}
+\begin{tabular}{@{}>{\ttfamily}lll>{\raggedright\arraybackslash}p{0.46\linewidth}@{}}
+\toprule
+\textrm{\de{System}\en{system}} & & & \de{Grundkreis und Nullpunkt}\en{base circle and origin}\\
+\midrule
+horizontal & $A$ & $h$ & \de{Horizont; Azimut von Norden über Osten}\en{horizon; azimuth from north through east}\\
+hour angle & $H$ & $\delta$ & \de{Himmelsäquator; Stundenwinkel vom Meridian nach Westen}\en{celestial equator; hour angle from the meridian to the west}\\
+equatorial & $\alpha$ & $\delta$ & \de{Himmelsäquator; Rektaszension vom Frühlingspunkt nach Osten}\en{celestial equator; right ascension from the vernal equinox to the east}\\
+ecliptic & $\lambda$ & $\beta$ & \de{Ekliptik; Länge vom Frühlingspunkt nach Osten}\en{ecliptic; longitude from the vernal equinox to the east}\\
+galactic & $l$ & $b$ & \de{Ebene der Milchstraße; Länge vom galaktischen Zentrum}\en{plane of the Milky Way; longitude from the galactic centre}\\
+supergalactic & SGL & SGB & \de{Ebene der nahen Galaxienhaufen}\en{plane of the nearby clusters of galaxies}\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\de{Hinter \texttt{equatorial} und \texttt{ecliptic} darf das Äquinoktium stehen: \texttt{equatorial date}, \texttt{ecliptic B1950},
+\texttt{equatorial 2050}. Ohne Angabe gilt J2000, wie in Sternkatalogen. Mit \texttt{date} entstehen die Koordinaten,
+die zur Sternzeit des Beobachtungstages passen, mit Präzession, Nutation und Aberration.
+
+Ziele sind Sterne, Messierobjekte, Sonne, Mond, Planeten, Kleinkörper, mit \cs{astrotarget} angelegte Ziele oder
+\texttt{Name=RA~Dec}; Abschnitt~\ref{sec:observe} nennt sie genau. Orte wählt man mit \cs{astroset}\texttt{\{site=\dots\}}
+oder der Option \texttt{site}. \cs{astrosite} und \cs{astrotarget} gehören zum Kern und gehen auch ohne \texttt{sky}.
+Zeiten sind Weltzeit (UT). Mit \texttt{zone=Europe/Berlin} gilt die Uhrzeit dort, auch in der Sommerzeit.}\en{\texttt{equatorial} and \texttt{ecliptic} may be followed by the equinox: \texttt{equatorial date}, \texttt{ecliptic B1950},
+\texttt{equatorial 2050}. Without it J2000 applies, as in star catalogues. With \texttt{date} you get the coordinates
+that match the sidereal time of the observing day, with precession, nutation and aberration.
+
+Targets are stars, Messier objects, Sun, Moon, planets, small bodies, targets defined with \cs{astrotarget} or
+\texttt{Name=RA~Dec}; section~\ref{sec:observe} lists them. Places are chosen with \cs{astroset}\texttt{\{site=\dots\}}
+or the option \texttt{site}. \cs{astrosite} and \cs{astrotarget} belong to the core and also work without \texttt{sky}.
+Times are universal time (UT). With \texttt{zone=Europe/Berlin} the clock time there applies, daylight saving time included.}
+
+\subsection{\de{Sternzeit}\en{Sidereal time}}
+\hhgymMacroSection[subsection]{astroSiderealTime}
+\begin{NewMacroBox}{astroSiderealTime}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeitpunkt}\en{instant}}}
+\de{Sternzeit zu einem Zeitpunkt.}\en{Sidereal time at an instant.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zeitpunkt}\en{instant}}{2027-01-15 21:30}{\de{Datum und Uhrzeit in Weltzeit, mit \texttt{zone} in Uhrzeit dieser Zone}\en{date and time in universal time, with \texttt{zone} in clock time of that zone}}
+\midrule
+\OptHead
+\TOline{\de{\meta{Wert}}\en{\meta{value}}}{last}{\de{\texttt{last}: scheinbare Ortssternzeit, \texttt{lmst}: mittlere Ortssternzeit, \texttt{gast}, \texttt{gmst}: dasselbe für Greenwich, \texttt{equinoxes}: scheinbare minus mittlere Sternzeit}\en{\texttt{last}: local apparent sidereal time, \texttt{lmst}: local mean sidereal time, \texttt{gast}, \texttt{gmst}: the same for Greenwich, \texttt{equinoxes}: apparent minus mean sidereal time}}
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
+\TOline{format}{\de{automatisch}\en{automatic}}{\de{\texttt{sexagesimal}, \texttt{hms}, \texttt{dms}, \texttt{hours}, \texttt{degrees}, \texttt{colon}, \texttt{raw}; automatisch: Rektaszension und Stundenwinkel in Stunden, sonst Grad}\en{\texttt{sexagesimal}, \texttt{hms}, \texttt{dms}, \texttt{hours}, \texttt{degrees}, \texttt{colon}, \texttt{raw}; automatic: right ascension and hour angle in hours, otherwise degrees}}
+\TOline{digits}{\de{automatisch}\en{automatic}}{\de{Nachkommastellen; automatisch: 2 bei Grad, volle Sekunden sonst}\en{decimals; automatic: 2 for degrees, full seconds otherwise}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+The sidereal time in Berlin is \astroSiderealTime{2027-01-15 21:30},
+in Greenwich \astroSiderealTime[gmst]{2027-01-15 21:30}.
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+In Berlin ist es \astroSiderealTime{2027-01-15 21:30} Sternzeit,
+in Greenwich \astroSiderealTime[gmst]{2027-01-15 21:30}.
+\end{tkzexample}
+\fi
+
+\begin{tkzexample}[]
+\astroSiderealTime[format=colon, zone=Europe/Berlin]{2027-07-01 23:00},
+\astroSiderealTime[format=degrees, site=paranal]{2027-07-01 23:00},
+\astroSiderealTime[equinoxes]{2027-07-01 23:00}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroFromSidereal}
+\begin{NewMacroBox}{astroFromSidereal}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum}\en{date}}\marg{\de{Sternzeit oder Ziel}\en{sidereal time or target}}}
+\de{Uhrzeit, zu der an diesem Tag die Ortssternzeit erreicht ist. Mit einem Ziel ist es die Zeit seiner oberen Kulmination, denn dann ist die Sternzeit gleich der Rektaszension. An einem Tag im Jahr gibt es zwei Zeiten.}\en{Clock time at which the local sidereal time is reached on that day. With a target it is the time of its upper culmination, because then the sidereal time equals the right ascension. On one day of the year there are two times.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Datum}\en{date}}{2027-01-15}{\de{Tag}\en{day}}
+\TAline{\de{Sternzeit}\en{sidereal time}}{6:45}{\de{Stunden oder Name eines Ziels}\en{hours or name of a target}}
+\midrule
+\OptHead
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
+\TOline{seconds}{false}{\de{mit Sekunden}\en{with seconds}}
+\TOline{mean}{false}{\de{mittlere statt scheinbarer Sternzeit}\en{mean instead of apparent sidereal time}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+Sidereal time 6:45 is at \astroFromSidereal[zone=Europe/Berlin]{2027-01-15}{6:45},
+Sirius culminates at \astroFromSidereal[zone=Europe/Berlin]{2027-01-15}{Sirius}.
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+Sternzeit 6:45 ist um \astroFromSidereal[zone=Europe/Berlin]{2027-01-15}{6:45}~Uhr,
+Sirius kulminiert um \astroFromSidereal[zone=Europe/Berlin]{2027-01-15}{Sirius}~Uhr.
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{astrosiderealsteps}
+\begin{NewMacroBox}{astrosiderealsteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeitpunkt}\en{instant}}}
+\de{Berechnung der Ortssternzeit Schritt für Schritt vom Julianischen Datum an.}\en{Computation of the local sidereal time step by step from the Julian date.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zeitpunkt}\en{instant}}{2027-01-15 21:30}{\de{Datum und Uhrzeit in Weltzeit, mit \texttt{zone} in Uhrzeit dieser Zone}\en{date and time in universal time, with \texttt{zone} in clock time of that zone}}
+\midrule
+\OptHead
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
+\TOline{target}{---}{\de{Ziel, dessen Stundenwinkel folgt}\en{target whose hour angle follows}}
+\TOline{mean}{false}{\de{bei der mittleren Sternzeit aufhören}\en{stop at the mean sidereal time}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astrosiderealsteps[target=Sirius]{2027-01-15 21:30}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrosiderealtable}
+\begin{NewMacroBox}{astrosiderealtable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Jahr}\en{year}}}
+\de{Mittlere Ortssternzeit durch das Jahr, zum Aufsuchen der Sternbilder am Abend oder um Mitternacht.}\en{Local mean sidereal time through the year, for finding the constellations in the evening or at midnight.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Jahr}\en{year}}{2027}{\de{Kalenderjahr}\en{calendar year}}
+\midrule
+\OptHead
+\TOline{time}{0:00}{\de{Uhrzeit}\en{clock time}}
+\TOline{days}{1;11;21}{\de{Tage im Monat}\en{days of the month}}
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astrosiderealtable[time=22:00, zone=1, days=1;8;15;22]{2027}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrosiderealclock}
+\begin{NewMacroBox}{astrosiderealclock}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeitpunkt}\en{instant}}\marg{\de{Ziele}\en{targets}}}
+\de{Der Himmel vom Himmelsnordpol aus gesehen, die Zahlen am Rand sind Rektaszensionen. Der Meridian zeigt auf die Ortssternzeit. Beim ersten Ziel sieht man, dass Sternzeit $\theta$, Rektaszension $\alpha$ und Stundenwinkel $H=\theta-\alpha$ zusammengehören.}\en{The sky seen from the north celestial pole; the numbers at the rim are right ascensions. The meridian points to the local sidereal time. The first target shows how sidereal time $\theta$, right ascension $\alpha$ and hour angle $H=\theta-\alpha$ belong together.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zeitpunkt}\en{instant}}{2027-01-15 21:30}{\de{Datum und Uhrzeit in Weltzeit, mit \texttt{zone} in Uhrzeit dieser Zone}\en{date and time in universal time, with \texttt{zone} in clock time of that zone}}
+\TAline{\de{Ziele}\en{targets}}{Vega; moon}{\de{Ziele mit Semikolon getrennt, siehe unten; darf leer sein}\en{targets separated by semicolons, see below; may be empty}}
+\midrule
+\OptHead
+\TOline{radius}{3}{\de{Größe in cm}\en{size in cm}}
+\TOline{arcs, values}{true, true}{\de{Bögen, ihre Werte in Stunden und Minuten}\en{arcs, their values in hours and minutes}}
+\TOline{sun}{false}{\de{Sonne einzeichnen}\en{draw the Sun}}
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Sirius=below\}}{\{Sirius=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosiderealclock[sun]{2027-01-15 21:30}{Sirius; Vega}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrosiderealday}
+\begin{NewMacroBox}{astrosiderealday}{\oarg{\de{Optionen}\en{options}}}
+\de{Warum ein Sterntag kürzer ist als ein Sonnentag: Während einer Umdrehung läuft die Erde ein Stück auf ihrer Bahn weiter. Der Winkel ist stark übertrieben.}\en{Why a sidereal day is shorter than a solar day: during one rotation the Earth moves on along its orbit. The angle is strongly exaggerated.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{35}{\de{gezeichneter Winkel in Grad}\en{drawn angle in degrees}}
+\TOline{radius, earth radius}{4, 0.45}{\de{Bahnradius, Erdradius in cm}\en{radius of the orbit, of the Earth in cm}}
+\TOline{labels}{true}{\de{Beschriftung}\en{labels}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Sonne=right\}}{\{Sonne=5mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosiderealday
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Koordinaten und Umrechnung}\en{Coordinates and conversion}}
+\hhgymMacroSection[subsection]{astroPosition}
+\begin{NewMacroBox}{astroPosition}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeitpunkt}\en{instant}}\marg{\de{Ziel}\en{target}}}
+\de{Koordinaten eines Ziels zu einem Zeitpunkt.}\en{Coordinates of a target at an instant.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zeitpunkt}\en{instant}}{2027-01-15 21:30}{\de{Datum und Uhrzeit in Weltzeit, mit \texttt{zone} in Uhrzeit dieser Zone}\en{date and time in universal time, with \texttt{zone} in clock time of that zone}}
+\TAline{\de{Ziel}\en{target}}{Sirius}{\de{ein Ziel}\en{one target}}
+\midrule
+\OptHead
+\TOline{system}{horizontal}{\de{Koordinatensystem}\en{coordinate system}}
+\TOline{\de{\meta{Wert}}\en{\meta{value}}}{---}{\de{nur eine Größe: \texttt{azimuth}, \texttt{altitude}, \texttt{hour angle}, \texttt{ra}, \texttt{dec}, \texttt{lambda}, \texttt{beta}, \texttt{l}, \texttt{b}, \texttt{sgl}, \texttt{sgb}, \texttt{distance}; mit \texttt{system} auch \texttt{longitude}, \texttt{latitude}}\en{only one quantity: \texttt{azimuth}, \texttt{altitude}, \texttt{hour angle}, \texttt{ra}, \texttt{dec}, \texttt{lambda}, \texttt{beta}, \texttt{l}, \texttt{b}, \texttt{sgl}, \texttt{sgb}, \texttt{distance}; with \texttt{system} also \texttt{longitude}, \texttt{latitude}}}
+\TOline{epoch}{J2000}{\de{Äquinoktium für \texttt{equatorial} und \texttt{ecliptic}: \texttt{J2000}, \texttt{B1950}, \texttt{date} oder ein Jahr}\en{equinox for \texttt{equatorial} and \texttt{ecliptic}: \texttt{J2000}, \texttt{B1950}, \texttt{date} or a year}}
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
+\TOline{refraction}{false}{\de{Höhe mit Hebung durch die Lufthülle}\en{altitude raised by the atmosphere}}
+\TOline{azimuth from}{north}{\de{\texttt{south}: Azimut ab Süden zählen}\en{\texttt{south}: count the azimuth from the south}}
+\TOline{centre}{\de{automatisch}\en{automatic}}{\de{Mond vom Ort (\texttt{topocentric}) oder von der Erdmitte (\texttt{geocentric}) aus; automatisch: Horizont und Stundenwinkel vom Ort, sonst Erdmitte}\en{Moon seen from the place (\texttt{topocentric}) or from the centre of the Earth (\texttt{geocentric}); automatic: horizon and hour angle from the place, otherwise from the centre}}
+\TOline{format}{\de{automatisch}\en{automatic}}{\de{\texttt{sexagesimal}, \texttt{hms}, \texttt{dms}, \texttt{hours}, \texttt{degrees}, \texttt{colon}, \texttt{raw}; automatisch: Rektaszension und Stundenwinkel in Stunden, sonst Grad}\en{\texttt{sexagesimal}, \texttt{hms}, \texttt{dms}, \texttt{hours}, \texttt{degrees}, \texttt{colon}, \texttt{raw}; automatic: right ascension and hour angle in hours, otherwise degrees}}
+\TOline{digits}{\de{automatisch}\en{automatic}}{\de{Nachkommastellen; automatisch: 2 bei Grad, volle Sekunden sonst}\en{decimals; automatic: 2 for degrees, full seconds otherwise}}
+\TOline{symbols}{true}{\de{Formelzeichen vor den Werten}\en{symbols in front of the values}}
+\TOline{hour angle}{signed}{\de{\texttt{positive}: Stundenwinkel von 0 bis 24~h statt $-12$ bis $+12$~h}\en{\texttt{positive}: hour angle from 0 to 24~h instead of $-12$ to $+12$~h}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{tabular}{@{}l@{}}
+At 21:30~UT Sirius is at \astroPosition{2027-01-15 21:30}{Sirius}.\\
+Jupiter: \astroPosition[system=equatorial]{2027-01-15 21:30}{jupiter},
+distance \astroPosition[distance]{2027-01-15 21:30}{jupiter}.\\
+Sun: \astroPosition[system=ecliptic date]{2027-01-15 21:30}{sun}.
+\end{tabular}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{tabular}{@{}l@{}}
+Sirius steht um 21:30~UT bei \astroPosition{2027-01-15 21:30}{Sirius}.\\
+Jupiter: \astroPosition[system=equatorial]{2027-01-15 21:30}{jupiter},
+Entfernung \astroPosition[distance]{2027-01-15 21:30}{jupiter}.\\
+Sonne: \astroPosition[system=ecliptic date]{2027-01-15 21:30}{sun}.
+\end{tabular}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{astropositions}
+\begin{NewMacroBox}{astropositions}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeitpunkt}\en{instant}}\marg{\de{Ziele}\en{targets}}}
+\de{Tabelle der Koordinaten. Bei einem Ziel stehen die Systeme untereinander, bei mehreren die Ziele.}\en{Table of coordinates. With one target the systems are listed in rows, with several the targets.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zeitpunkt}\en{instant}}{2027-01-15 21:30}{\de{Datum und Uhrzeit in Weltzeit, mit \texttt{zone} in Uhrzeit dieser Zone}\en{date and time in universal time, with \texttt{zone} in clock time of that zone}}
+\TAline{\de{Ziele}\en{targets}}{Vega; moon}{\de{Ziele mit Semikolon getrennt, siehe unten}\en{targets separated by semicolons, see below}}
+\midrule
+\OptHead
+\TOline{systems}{\de{automatisch}\en{automatic}}{\de{Liste mit Semikolon, \texttt{\{equatorial; galactic\}}; automatisch: alle bei einem Ziel, sonst \texttt{equatorial; horizontal}}\en{list with semicolons, \texttt{\{equatorial; galactic\}}; automatic: all for one target, otherwise \texttt{equatorial; horizontal}}}
+\TOline{layout}{\de{automatisch}\en{automatic}}{\de{\texttt{systems} oder \texttt{objects}: was in den Zeilen steht}\en{\texttt{systems} or \texttt{objects}: what the rows show}}
+\TOline{distance}{false}{\de{Spalte mit der Entfernung}\en{column with the distance}}
+\TOline{site, zone, epoch, format, …}{---}{\de{wie bei \cs{astroPosition}}\en{as for \cs{astroPosition}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astropositions{2027-01-15 21:30}{Sirius}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\astropositions[distance]{2027-01-15 21:30}
+  {Vega; M42; moon; mars; Barnard=17:57:48 +04:41:36}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroTransform}
+\begin{NewMacroBox}{astroTransform}{\oarg{\de{Optionen}\en{options}}\marg{\de{Koordinaten}\en{coordinates}}}
+\de{Rechnet Koordinaten um. Rektaszension und Stundenwinkel dürfen in Stunden stehen (\texttt{18:36:56}), alles andere in Grad. Statt der Koordinaten geht der Name eines Ziels.}\en{Converts coordinates. Right ascension and hour angle may be given in hours (\texttt{18:36:56}), everything else in degrees. The name of a target works in place of the coordinates.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Koordinaten}\en{coordinates}}{18:36:56 +38:47:01}{\de{zwei Zahlen, auch sexagesimal}\en{two numbers, also sexagesimal}}
+\midrule
+\OptHead
+\TOline{from, to}{equatorial, galactic}{\de{Systeme}\en{systems}}
+\TOline{from epoch}{J2000}{\de{Äquinoktium der Eingabe}\en{equinox of the input}}
+\TOline{date}{---}{\de{Zeitpunkt; nötig für \texttt{horizontal}, \texttt{hour angle} und \texttt{date}}\en{instant; needed for \texttt{horizontal}, \texttt{hour angle} and \texttt{date}}}
+\TOline{\de{\meta{Wert}}\en{\meta{value}}, site, zone, format, …}{---}{\de{wie bei \cs{astroPosition}}\en{as for \cs{astroPosition}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tabular}{@{}l@{}}
+\astroTransform{17:45:40 -29:00:28}\\
+\astroTransform[from=galactic, to=equatorial]{0 0}\\
+\astroTransform[to=equatorial B1950]{Vega}\\
+\astroTransform[from=horizontal, to=equatorial,
+  date=2027-01-15 21:30]{180 40}
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrotransformsteps}
+\begin{NewMacroBox}{astrotransformsteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Koordinaten oder Ziel}\en{coordinates or target}}}
+\de{Der ganze Rechenweg mit Formeln und Zahlen. Liegen zwischen zwei Systemen weitere, so geht der Weg über sie: vom Horizont über den Stundenwinkel zum Äquator und von dort zur Ekliptik oder zum galaktischen System.}\en{The whole working with formulas and numbers. If other systems lie between the two, the path leads through them: from the horizon via the hour angle to the equator and from there to the ecliptic or the galactic system.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Koordinaten}\en{coordinates}}{Sirius}{\de{wie bei \cs{astroTransform}}\en{as for \cs{astroTransform}}}
+\midrule
+\OptHead
+\TOline{from, to}{equatorial, horizontal}{\de{Systeme}\en{systems}}
+\TOline{date}{---}{\de{Zeitpunkt wie bei \cs{astroTransform}}\en{instant as for \cs{astroTransform}}}
+\TOline{digits}{3}{\de{Nachkommastellen der Winkel}\en{decimals of the angles}}
+\TOline{site, zone, refraction, …}{---}{\de{wie bei \cs{astroPosition}}\en{as for \cs{astroPosition}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astrotransformsteps[date=2027-01-15 21:30]{Sirius}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\astrotransformsteps[to=galactic]{18:36:56 +38:47:01}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\astrotransformsteps[from=horizontal, to=equatorial date,
+  date=2027-01-15 21:30, azimuth from=south]{30 40}
+\end{tkzexample}
+
+\subsection{\de{Himmelskugel und Himmelskarte}\en{Celestial sphere and sky map}}
+\hhgymMacroSection[subsection]{astrocoordsphere}
+\begin{NewMacroBox}{astrocoordsphere}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeitpunkt}\en{instant}}\marg{\de{Ziele}\en{targets}}}
+\de{Himmelskugel mit den Grundkreisen und Polen der Systeme, wie sie zum Zeitpunkt am Ort liegen. Für die Ziele zeigen Bögen die beiden Koordinaten im System \texttt{coords}. Verdeckte Linien sind gestrichelt.}\en{Celestial sphere with the base circles and poles of the systems as they lie at the instant and place. Arcs show the two coordinates of the targets in the system \texttt{coords}. Hidden lines are dashed.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zeitpunkt}\en{instant}}{2027-01-15 21:30}{\de{Datum und Uhrzeit in Weltzeit, mit \texttt{zone} in Uhrzeit dieser Zone}\en{date and time in universal time, with \texttt{zone} in clock time of that zone}}
+\TAline{\de{Ziele}\en{targets}}{Vega; moon}{\de{Ziele mit Semikolon getrennt, siehe unten; darf leer sein}\en{targets separated by semicolons, see below; may be empty}}
+\midrule
+\OptHead
+\TOline{systems}{\{horizontal; equatorial date\}}{\de{gezeichnete Systeme, das erste steht waagerecht}\en{systems drawn, the first is horizontal}}
+\TOline{coords}{\de{erstes System}\en{first system}}{\de{System der Bögen}\en{system of the arcs}}
+\TOline{up}{\de{erstes System}\en{first system}}{\de{System, dessen Pol oben ist}\en{system whose pole is up}}
+\TOline{view}{\de{automatisch}\en{automatic}}{\de{Blickrichtung \texttt{\{Azimut\}\{Höhe\}}}\en{direction of view \texttt{\{azimuth\}\{elevation\}}}}
+\TOline{radius}{3}{\de{Größe in cm}\en{size in cm}}
+\TOline{values}{false}{\de{Zahlenwerte an den Bögen}\en{numbers at the arcs}}
+\TOline{arcs, sectors, fill}{true, true, true}{\de{Bögen, ihre Flächen, waagerechte Ebene}\en{arcs, their areas, horizontal plane}}
+\TOline{names, axes, compass}{true, true, true}{\de{Namen, Achsen, Himmelsrichtungen}\en{names, axes, directions}}
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Sirius=below\}}{\{Sirius=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocoordsphere{2027-01-15 21:30}{Sirius}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocoordsphere[systems={equatorial; ecliptic; galactic},
+    values]{2027-01-15 21:30}{Vega}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocoordsphere[systems={horizontal; hour angle; ecliptic},
+    coords=hour angle, radius=2.5]{2027-01-15 19:30}{moon}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrocoordmap}
+\begin{NewMacroBox}{astrocoordmap}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeitpunkt}\en{instant}}\marg{\de{Ziele}\en{targets}}}
+\de{Karte des ganzen Himmels im Netz eines Systems, mit Sternen, Milchstraße und den Grundkreisen anderer Systeme. Ohne Horizont und Körper des Sonnensystems darf der Zeitpunkt leer bleiben. Längen wachsen nach links, wie man den Himmel sieht; Azimut und Stundenwinkel wachsen nach rechts.}\en{Map of the whole sky in the grid of one system, with stars, Milky Way and the base circles of other systems. Without the horizon and bodies of the solar system the instant may stay empty. Longitudes increase to the left, as the sky is seen; azimuth and hour angle increase to the right.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zeitpunkt}\en{instant}}{2027-01-15 21:30}{\de{Datum und Uhrzeit in Weltzeit, mit \texttt{zone} in Uhrzeit dieser Zone}\en{date and time in universal time, with \texttt{zone} in clock time of that zone}}
+\TAline{\de{Ziele}\en{targets}}{Vega; moon}{\de{Ziele mit Semikolon getrennt, siehe unten; darf leer sein}\en{targets separated by semicolons, see below; may be empty}}
+\midrule
+\OptHead
+\TOline{system}{equatorial}{\de{System der Karte}\en{system of the map}}
+\TOline{projection}{hammer}{\de{\texttt{hammer}, \texttt{mollweide}, \texttt{plate}}\en{\texttt{hammer}, \texttt{mollweide}, \texttt{plate}}}
+\TOline{circles}{\de{automatisch}\en{automatic}}{\de{Grundkreise anderer Systeme: \texttt{\{ecliptic; galactic\}} oder \texttt{none}}\en{base circles of other systems: \texttt{\{ecliptic; galactic\}} or \texttt{none}}}
+\TOline{poles}{false}{\de{Pole dieser Systeme}\en{poles of these systems}}
+\TOline{width}{12}{\de{Breite in cm}\en{width in cm}}
+\TOline{centre longitude}{\de{automatisch}\en{automatic}}{\de{Länge in der Mitte, in Grad}\en{longitude at the centre, in degrees}}
+\TOline{direction}{\de{automatisch}\en{automatic}}{\de{\texttt{left} oder \texttt{right}: wohin die Länge wächst}\en{\texttt{left} or \texttt{right}: where the longitude increases}}
+\TOline{stars}{3.5}{\de{Sterne bis zu dieser Helligkeit, \texttt{false} für keine}\en{stars down to this magnitude, \texttt{false} for none}}
+\TOline{milky way, lines}{true, false}{\de{Milchstraße, Sternbildlinien}\en{Milky Way, constellation lines}}
+\TOline{grid, numbers}{30, true}{\de{Abstand der Netzlinien in Grad, Zahlen}\en{spacing of the grid in degrees, numbers}}
+\TOline{names, title}{true, false}{\de{Namen der Kreise, Titel}\en{names of the circles, title}}
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Sirius=below\}}{\{Sirius=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocoordmap{2027-01-15 21:30}{Sirius; Vega; M31; sun}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocoordmap[system=galactic, projection=mollweide,
+    circles={equatorial; ecliptic; supergalactic}, poles]{}{M31; M42; M104}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocoordmap[system=horizontal, projection=plate, lines,
+    circles={equatorial; ecliptic}]{2027-01-15 21:30}{Sirius; moon}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Rechnung und Genauigkeit}\en{Computation and accuracy}}
+\de{Für die mittlere Sternzeit in Greenwich gilt mit $D=\mathrm{JD}-2\,451\,545$
+\[\theta_{\mathrm{G}} = 280{,}46061837^\circ + 360{,}98564736629^\circ\cdot D + 0{,}000387933^\circ\,T^2 - \tfrac{T^3}{38\,710\,000}{}^\circ,\qquad T=\tfrac{D}{36525}.\]
+Dazu kommen die Gleichung der Äquinoktien $\Delta\psi\cos\varepsilon$ und die geografische Länge. Alle Umrechnungen zwischen den Systemen
+sind Drehungen der Himmelskugel; in den Rechenwegen stehen sie als Formeln der sphärischen Trigonometrie:}\en{The mean sidereal time at Greenwich, with $D=\mathrm{JD}-2\,451\,545$, is
+\[\theta_{\mathrm{G}} = 280.46061837^\circ + 360.98564736629^\circ\cdot D + 0.000387933^\circ\,T^2 - \tfrac{T^3}{38\,710\,000}{}^\circ,\qquad T=\tfrac{D}{36525}.\]
+The equation of the equinoxes $\Delta\psi\cos\varepsilon$ and the geographic longitude are added. All conversions between the systems
+are rotations of the celestial sphere; the workings show them as formulas of spherical trigonometry:}
+\begin{align*}
+\sin h &= \sin\varphi\sin\delta+\cos\varphi\cos\delta\cos H, & \tan A &= \frac{-\sin H}{\tan\delta\cos\varphi-\cos H\sin\varphi},\\
+\sin\beta &= \cos\varepsilon\sin\delta-\sin\varepsilon\cos\delta\sin\alpha, & \tan\lambda &= \frac{\sin\alpha\cos\varepsilon+\tan\delta\sin\varepsilon}{\cos\alpha},\\
+\sin b &= \sin\delta_{\mathrm{P}}\sin\delta+\cos\delta_{\mathrm{P}}\cos\delta\cos(\alpha-\alpha_{\mathrm{P}}), & \tan(l_{\mathrm{P}}-l) &= \frac{\sin(\alpha-\alpha_{\mathrm{P}})}{\tan\delta\cos\delta_{\mathrm{P}}-\sin\delta_{\mathrm{P}}\cos(\alpha-\alpha_{\mathrm{P}})}.
+\end{align*}
+\de{Der galaktische Nordpol liegt bei $\alpha_{\mathrm{P}}=192{,}85948^\circ$, $\delta_{\mathrm{P}}=27{,}12825^\circ$ (J2000), der Himmelsnordpol hat die galaktische
+Länge $l_{\mathrm{P}}=122{,}93192^\circ$; der supergalaktische Pol liegt bei $l=47{,}37^\circ$, $b=6{,}32^\circ$.
+
+Verglichen mit der Bibliothek ERFA der IAU zu vier Zeitpunkten zwischen 1880 und 2045 weichen Sternzeiten um höchstens $0{,}5''$ ab, Umrechnungen
+fester Koordinaten um $0{,}5''$, die Sonne um rund $1''$ und der Mond um rund $10''$. Bei den Planeten bestimmen die Bahnelemente
+die Genauigkeit: Mars wich um knapp $1'$ ab, Jupiter und Saturn um knapp $7'$. Die Eigenbewegung
+der hellen Sterne ist berücksichtigt; bei eigenen Zielen gibt man sie mit \texttt{pm=\{RA~Dec\}} in Bogensekunden je Jahr an.
+Die Weltzeit steht für UT1, das weniger als \SI{1}{\second} von der Uhrzeit abweicht.}\en{The north galactic pole lies at $\alpha_{\mathrm{P}}=192.85948^\circ$, $\delta_{\mathrm{P}}=27.12825^\circ$ (J2000), the north celestial pole has the galactic
+longitude $l_{\mathrm{P}}=122.93192^\circ$; the supergalactic pole lies at $l=47.37^\circ$, $b=6.32^\circ$.
+
+Compared with the ERFA library of the IAU at four instants between 1880 and 2045, sidereal times differ by at most $0.5''$, conversions
+of fixed coordinates by $0.5''$, the Sun by about $1''$ and the Moon by about $10''$. For the planets the orbital elements
+set the accuracy: Mars was off by just under $1'$, Jupiter and Saturn by just under $7'$. The proper motion
+of the bright stars is included; for your own targets give it with \texttt{pm=\{RA~Dec\}} in arcseconds per year.
+Universal time stands for UT1, which differs from clock time by less than \SI{1}{\second}.}
+
+\subsection{\de{Stile}\en{Styles}}\label{sec:coordinates-styles}
+\begin{hhgymStyles}
+\hhgymStyle{area}{astro coordinate sphere}{ball color=astro-sky!25!white, fill opacity=0.35, draw=black!60, line width=0.5pt}{\de{Himmelskugel}\en{celestial sphere}}
+\hhgymStyle{line}{astro coordinate horizontal}{draw=black, line width=0.9pt}{\de{Grundkreis: Horizontsystem}\en{base circle: horizontal system}}
+\hhgymStyle{line}{astro coordinate equatorial}{draw=astro-blue, line width=0.9pt}{\de{Grundkreis: Äquatorsystem}\en{base circle: equatorial system}}
+\hhgymStyle{line}{astro coordinate ecliptic}{draw=astro-orange, line width=0.9pt}{\de{Grundkreis: Ekliptiksystem}\en{base circle: ecliptic system}}
+\hhgymStyle{line}{astro coordinate galactic}{draw=astro-purple!85!black, line width=0.9pt}{\de{Grundkreis: galaktisches System}\en{base circle: galactic system}}
+\hhgymStyle{line}{astro coordinate supergalactic}{draw=astro-green, line width=0.9pt}{\de{Grundkreis: supergalaktisches System}\en{base circle: supergalactic system}}
+\hhgymStyle{text}{astro coordinate horizontal text}{text=black}{\de{Name: Horizontsystem}\en{name: horizontal system}}
+\hhgymStyle{text}{astro coordinate equatorial text}{text=astro-blue}{\de{Name: Äquatorsystem}\en{name: equatorial system}}
+\hhgymStyle{text}{astro coordinate ecliptic text}{text=astro-orange!75!black}{\de{Name: Ekliptiksystem}\en{name: ecliptic system}}
+\hhgymStyle{text}{astro coordinate galactic text}{text=astro-purple!70!black}{\de{Name: galaktisches System}\en{name: galactic system}}
+\hhgymStyle{text}{astro coordinate supergalactic text}{text=astro-green!80!black}{\de{Name: supergalaktisches System}\en{name: supergalactic system}}
+\hhgymStyle{area}{astro coordinate horizontal plane}{fill=green!30!black, fill opacity=0.12}{\de{Ebene: Horizontsystem}\en{plane: horizontal system}}
+\hhgymStyle{area}{astro coordinate equatorial plane}{fill=astro-blue, fill opacity=0.08}{\de{Ebene: Äquatorsystem}\en{plane: equatorial system}}
+\hhgymStyle{area}{astro coordinate ecliptic plane}{fill=astro-orange, fill opacity=0.1}{\de{Ebene: Ekliptiksystem}\en{plane: ecliptic system}}
+\hhgymStyle{area}{astro coordinate galactic plane}{fill=astro-purple, fill opacity=0.1}{\de{Ebene: galaktisches System}\en{plane: galactic system}}
+\hhgymStyle{area}{astro coordinate supergalactic plane}{fill=astro-green, fill opacity=0.08}{\de{Ebene: supergalaktisches System}\en{plane: supergalactic system}}
+\hhgymStyle{line}{astro coordinate axis}{line width=0.4pt, dash dot}{\de{Polachsen, gemeinsam}\en{axes to the poles, common}}
+\hhgymStyle{line}{astro coordinate horizontal axis}{draw=black, astro coordinate axis}{\de{Achse: Horizontsystem}\en{axis: horizontal system}}
+\hhgymStyle{line}{astro coordinate equatorial axis}{draw=astro-blue, astro coordinate axis}{\de{Achse: Äquatorsystem}\en{axis: equatorial system}}
+\hhgymStyle{line}{astro coordinate ecliptic axis}{draw=astro-orange, astro coordinate axis}{\de{Achse: Ekliptiksystem}\en{axis: ecliptic system}}
+\hhgymStyle{line}{astro coordinate galactic axis}{draw=astro-purple!85!black, astro coordinate axis}{\de{Achse: galaktisches System}\en{axis: galactic system}}
+\hhgymStyle{line}{astro coordinate supergalactic axis}{draw=astro-green, astro coordinate axis}{\de{Achse: supergalaktisches System}\en{axis: supergalactic system}}
+\hhgymStyle{area}{astro coordinate horizontal pole}{fill=black}{\de{Pol: Horizontsystem}\en{pole: horizontal system}}
+\hhgymStyle{area}{astro coordinate equatorial pole}{fill=astro-blue}{\de{Pol: Äquatorsystem}\en{pole: equatorial system}}
+\hhgymStyle{area}{astro coordinate ecliptic pole}{fill=astro-orange}{\de{Pol: Ekliptiksystem}\en{pole: ecliptic system}}
+\hhgymStyle{area}{astro coordinate galactic pole}{fill=astro-purple!85!black}{\de{Pol: galaktisches System}\en{pole: galactic system}}
+\hhgymStyle{area}{astro coordinate supergalactic pole}{fill=astro-green}{\de{Pol: supergalaktisches System}\en{pole: supergalactic system}}
+\hhgymStyle{line}{astro coordinate hidden}{densely dashed, opacity=0.55}{\de{verdeckte Linien}\en{hidden lines}}
+\hhgymStyle{line}{astro coordinate circle}{draw=black!55, line width=0.4pt}{\de{Bogen vom Ziel zum Pol}\en{arc from the target to the pole}}
+\hhgymStyle{line}{astro coordinate ray}{draw=black!55, line width=0.4pt}{\de{Strahlen von der Mitte}\en{rays from the centre}}
+\hhgymStyle{line}{astro coordinate arc 1}{draw=astro-vermillion, line width=1.6pt}{\de{Bogen der ersten Koordinate}\en{arc of the first coordinate}}
+\hhgymStyle{line}{astro coordinate arc 2}{draw=astro-green!80!black, line width=1.6pt}{\de{Bogen der zweiten Koordinate}\en{arc of the second coordinate}}
+\hhgymStyle{area}{astro coordinate sector 1}{fill=astro-vermillion, fill opacity=0.18}{\de{Fläche dazu}\en{its area}}
+\hhgymStyle{area}{astro coordinate sector 2}{fill=astro-green, fill opacity=0.18}{\de{Fläche dazu}\en{its area}}
+\hhgymStyle{text}{astro coordinate value 1}{font=\textbackslash footnotesize, inner sep=1pt, text=astro-vermillion!80!black}{\de{Wert der ersten Koordinate}\en{value of the first coordinate}}
+\hhgymStyle{text}{astro coordinate value 2}{font=\textbackslash footnotesize, inner sep=1pt, text=astro-green!60!black}{\de{Wert der zweiten Koordinate}\en{value of the second coordinate}}
+\hhgymStyle{text}{astro coordinate label}{font=\textbackslash scriptsize, inner sep=1.5pt}{\de{Namen}\en{names}}
+\hhgymStyle{text}{astro coordinate compass}{font=\textbackslash scriptsize\textbackslash sffamily\textbackslash bfseries, inner sep=1pt}{\de{Himmelsrichtungen}\en{directions}}
+\hhgymStyle{area}{astro coordinate origin}{fill=black}{\de{Frühlingspunkt}\en{vernal equinox}}
+\hhgymStyle{area}{astro coordinate target}{fill=astro-vermillion, draw=black, line width=0.3pt}{\de{Ziel}\en{target}}
+\hhgymStyle{area}{astro coordinate target hidden}{fill=white, draw=astro-vermillion}{\de{Ziel auf der Rückseite}\en{target on the far side}}
+\hhgymStyle{text}{astro coordinate target label}{font=\textbackslash footnotesize, inner sep=2pt}{\de{Name des Ziels}\en{name of the target}}
+\hhgymStyle{area}{astro map sky}{fill=astro-sky!5}{\de{Karte}\en{map}}
+\hhgymStyle{line}{astro map frame}{draw=black, line width=0.7pt}{\de{Kartenrand}\en{frame of the map}}
+\hhgymStyle{line}{astro map grid}{draw=black!25, line width=0.25pt}{\de{Netz}\en{grid}}
+\hhgymStyle{text}{astro map number}{font=\textbackslash tiny, inner sep=1.2pt, text=black!65}{\de{Zahlen am Netz}\en{numbers at the grid}}
+\hhgymStyle{area}{astro map star}{fill=black!80}{\de{Sterne}\en{stars}}
+\hhgymStyle{line}{astro map line}{draw=astro-blue!45, line width=0.3pt}{\de{Sternbildlinien}\en{constellation lines}}
+\hhgymStyle{text}{astro map title}{font=\textbackslash small}{\de{Titel}\en{title}}
+\hhgymStyle{area}{astro map milky way 1}{fill=astro-blue!14}{\de{Milchstraße, Stufe 1}\en{Milky Way, level 1}}
+\hhgymStyle{area}{astro map milky way 2}{fill=astro-blue!20}{\de{Milchstraße, Stufe 2}\en{Milky Way, level 2}}
+\hhgymStyle{area}{astro map milky way 3}{fill=astro-blue!26}{\de{Milchstraße, Stufe 3}\en{Milky Way, level 3}}
+\hhgymStyle{area}{astro map milky way 4}{fill=astro-blue!32}{\de{Milchstraße, Stufe 4}\en{Milky Way, level 4}}
+\hhgymStyle{area}{astro map milky way 5}{fill=astro-blue!38}{\de{Milchstraße, Stufe 5}\en{Milky Way, level 5}}
+\hhgymStyle{area}{astro clock face}{fill=astro-sky!8, draw=black, line width=0.8pt}{\de{Zifferblatt}\en{dial}}
+\hhgymStyle{line}{astro clock tick}{draw=black, line width=0.4pt}{\de{Teilung}\en{ticks}}
+\hhgymStyle{text}{astro clock number}{font=\textbackslash scriptsize, inner sep=0pt}{\de{Stundenzahlen}\en{hour numbers}}
+\hhgymStyle{line}{astro clock meridian}{draw=black, line width=1.1pt}{\de{Meridian}\en{meridian}}
+\hhgymStyle{line}{astro clock equinox}{draw=astro-blue, line width=0.8pt}{\de{Strahl zum Frühlingspunkt}\en{ray to the vernal equinox}}
+\hhgymStyle{line}{astro clock hour circle}{draw=astro-vermillion, line width=0.8pt}{\de{Strahl zum Ziel}\en{ray to the target}}
+\hhgymStyle{line}{astro clock arc time}{draw=astro-blue, line width=0.9pt, -\textgreater{}}{\de{Bogen der Sternzeit}\en{arc of the sidereal time}}
+\hhgymStyle{line}{astro clock arc ra}{draw=astro-vermillion, line width=0.9pt, -\textgreater{}}{\de{Bogen der Rektaszension}\en{arc of the right ascension}}
+\hhgymStyle{line}{astro clock arc hour}{draw=astro-green!80!black, line width=0.9pt, -\textgreater{}}{\de{Bogen des Stundenwinkels}\en{arc of the hour angle}}
+\hhgymStyle{text}{astro clock arc time text}{font=\textbackslash scriptsize, inner sep=1pt, fill=astro-sky!8, text=astro-blue}{\de{Wert der Sternzeit}\en{value of the sidereal time}}
+\hhgymStyle{text}{astro clock arc ra text}{font=\textbackslash scriptsize, inner sep=1pt, fill=astro-sky!8, text=astro-vermillion!85!black}{\de{Wert der Rektaszension}\en{value of the right ascension}}
+\hhgymStyle{text}{astro clock arc hour text}{font=\textbackslash scriptsize, inner sep=1pt, fill=astro-sky!8, text=astro-green!60!black}{\de{Wert des Stundenwinkels}\en{value of the hour angle}}
+\hhgymStyle{area}{astro clock earth}{fill=astro-blue!50, draw=black, line width=0.4pt}{\de{Erde}\en{Earth}}
+\hhgymStyle{area}{astro clock sun}{fill=astro-yellow, draw=astro-orange}{\de{Sonne}\en{Sun}}
+\hhgymStyle{line}{astro day orbit}{draw=black!55, line width=0.6pt, -\textgreater{}}{\de{Erdbahn}\en{orbit of the Earth}}
+\hhgymStyle{area}{astro day sun}{fill=astro-yellow, draw=astro-orange, line width=0.6pt}{\de{Sonne}\en{Sun}}
+\hhgymStyle{area}{astro day earth}{fill=astro-sky!55, draw=black, line width=0.6pt}{\de{Erde}\en{Earth}}
+\hhgymStyle{area}{astro day observer}{fill=astro-blue}{\de{Beobachter, zum Stern gerichtet}\en{observer, facing the star}}
+\hhgymStyle{area}{astro day observer 2}{fill=astro-vermillion}{\de{Beobachter, zur Sonne gerichtet}\en{observer, facing the Sun}}
+\hhgymStyle{line}{astro day star ray}{draw=astro-blue, line width=0.7pt, -\textgreater{}}{\de{Richtung zum Stern}\en{direction to the star}}
+\hhgymStyle{line}{astro day sun ray}{draw=astro-orange, line width=0.7pt}{\de{Richtung zur Sonne}\en{direction to the Sun}}
+\hhgymStyle{line}{astro day angle}{draw=astro-vermillion, line width=0.8pt, -\textgreater{}}{\de{zusätzliche Drehung}\en{additional rotation}}
+\hhgymStyle{text}{astro day label}{font=\textbackslash footnotesize, inner sep=2pt}{\de{Text}\en{text}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{astro coordinate sphere/.style={draw=black},
+  astro coordinate arc 1/.style={draw=black, line width=1.6pt},
+  astro coordinate sector 1/.style={fill=gray, fill opacity=0.3}}
+\begin{tikzpicture}
+  \astrocoordsphere[radius=2.5, systems=horizontal]{2027-01-15 21:30}{Sirius}
+\end{tikzpicture}}
+\end{tkzexample}

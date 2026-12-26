@@ -61,6 +61,7 @@ end
 -- arbeiten mit dem Einheitsvektor (X,Y,Z) im Blicksystem (Z = Mitte).
 ---------------------------------------------------------------------------
 local P = {}
+local Pr = require('hhgym-base-projection')
 local SQ2, SQ3 = sqrt(2), sqrt(3)
 
 
@@ -81,20 +82,7 @@ P['gall stereographic'] = {kind = 'world',
   f = function(l, p) return l / SQ2, (1 + SQ2 / 2) * tan(p / 2) end}
 P.sinusoidal = {kind = 'world', f = function(l, p) return l * cos(p), p end}
 P['sanson flamsteed'] = P.sinusoidal
-P.mollweide = {kind = 'world'}
--- Mollweide: Newton fuer theta (nicht 2 theta) sauber
-P.mollweide.f = function(l, p)
-  local t = p
-  if abs(abs(p) - pi / 2) > 1e-9 then
-    local rhs = pi * sin(p)
-    for _ = 1, 40 do
-      local d = (2 * t + sin(2 * t) - rhs) / (2 + 2 * cos(2 * t))
-      t = t - d
-      if abs(d) < 1e-12 then break end
-    end
-  end
-  return 2 * SQ2 / pi * l * cos(t), SQ2 * sin(t)
-end
+P.mollweide = {kind = 'world', f = Pr.mollweide}
 P.babinet = P.mollweide
 local ROB = { -- Robinson-Tabelle (alle 5 Grad): PLEN, PDFE
   {1.0000, 0.0000}, {0.9986, 0.0620}, {0.9954, 0.1240}, {0.9900, 0.1860},
@@ -158,9 +146,7 @@ P['winkel tripel'] = {kind = 'world', f = function(l, p)
   local sa = sinc(a)
   local c1 = 2 / pi
   return 0.5 * (l * c1 + 2 * cos(p) * sin(l / 2) / sa), 0.5 * (p + sin(p) / sa) end}
-P.hammer = {kind = 'world', f = function(l, p)
-  local d = sqrt(1 + cos(p) * cos(l / 2))
-  return 2 * SQ2 * cos(p) * sin(l / 2) / d, SQ2 * sin(p) / d end}
+P.hammer = {kind = 'world', f = Pr.hammer}
 P.bonne = {kind = 'world', p1 = 45, f = function(l, p, S)
   local p1 = S.p1r
   if abs(p1) < 1e-6 then return l * cos(p), p end

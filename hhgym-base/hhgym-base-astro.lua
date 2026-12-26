@@ -56,7 +56,10 @@ function A.caldate(jd)
 end
 function A.T(jd) return (jd - 2451545) / 36525 end
 function A.obliquity(jd) return 23.43928 - 0.0130042 * A.T(jd) end
-function A.gmst(jd) return (18.697374558 + 24.06570982441908 * (jd - 2451545.0)) % 24 end
+function A.gmst(jd)
+  local T = A.T(jd)
+  return (18.697374558 + 24.06570982441908 * (jd - 2451545.0) + (0.000387933 * T * T - T ^ 3 / 38710000) / 15) % 24
+end
 function A.precession(jd)
   local T = A.T(jd)
   return 1.396971 * T + 0.0003086 * T * T

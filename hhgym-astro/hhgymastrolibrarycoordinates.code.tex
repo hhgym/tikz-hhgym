@@ -1,0 +1,102 @@
+%% hhgymastrolibrarycoordinates.code.tex -- Bibliothek coordinates von hhgym-astro
+%% Sternzeit, Oerter von Himmelskoerpern, Umrechnung zwischen Horizont-,
+%% Stundenwinkel-, Aequator-, Ekliptik-, galaktischem und supergalaktischem System.
+%% Rechnung: hhgym-base-coordinates.lua, hhgym-base-observe.lua, hhgym-base-ephem.lua
+%% Laden: \usepackage[coordinates]{hhgym-astro} oder \usetikzastrolibrary{coordinates}
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{amsmath}
+\tikzset{
+  astro coordinate sphere/.style={ball color=astro-sky!25!white, fill opacity=0.35, draw=black!60, line width=0.5pt},
+  astro coordinate horizontal/.style={draw=black, line width=0.9pt},
+  astro coordinate equatorial/.style={draw=astro-blue, line width=0.9pt},
+  astro coordinate ecliptic/.style={draw=astro-orange, line width=0.9pt},
+  astro coordinate galactic/.style={draw=astro-purple!85!black, line width=0.9pt},
+  astro coordinate supergalactic/.style={draw=astro-green, line width=0.9pt},
+  astro coordinate horizontal text/.style={text=black},
+  astro coordinate equatorial text/.style={text=astro-blue},
+  astro coordinate ecliptic text/.style={text=astro-orange!75!black},
+  astro coordinate galactic text/.style={text=astro-purple!70!black},
+  astro coordinate supergalactic text/.style={text=astro-green!80!black},
+  astro coordinate horizontal plane/.style={fill=green!30!black, fill opacity=0.12},
+  astro coordinate equatorial plane/.style={fill=astro-blue, fill opacity=0.08},
+  astro coordinate ecliptic plane/.style={fill=astro-orange, fill opacity=0.1},
+  astro coordinate galactic plane/.style={fill=astro-purple, fill opacity=0.1},
+  astro coordinate supergalactic plane/.style={fill=astro-green, fill opacity=0.08},
+  astro coordinate axis/.style={line width=0.4pt, dash dot},
+  astro coordinate horizontal axis/.style={draw=black, astro coordinate axis},
+  astro coordinate equatorial axis/.style={draw=astro-blue, astro coordinate axis},
+  astro coordinate ecliptic axis/.style={draw=astro-orange, astro coordinate axis},
+  astro coordinate galactic axis/.style={draw=astro-purple!85!black, astro coordinate axis},
+  astro coordinate supergalactic axis/.style={draw=astro-green, astro coordinate axis},
+  astro coordinate horizontal pole/.style={fill=black},
+  astro coordinate equatorial pole/.style={fill=astro-blue},
+  astro coordinate ecliptic pole/.style={fill=astro-orange},
+  astro coordinate galactic pole/.style={fill=astro-purple!85!black},
+  astro coordinate supergalactic pole/.style={fill=astro-green},
+  astro coordinate hidden/.style={densely dashed, opacity=0.55},
+  astro coordinate circle/.style={draw=black!55, line width=0.4pt},
+  astro coordinate ray/.style={draw=black!55, line width=0.4pt},
+  astro coordinate arc 1/.style={draw=astro-vermillion, line width=1.6pt},
+  astro coordinate arc 2/.style={draw=astro-green!80!black, line width=1.6pt},
+  astro coordinate sector 1/.style={fill=astro-vermillion, fill opacity=0.18},
+  astro coordinate sector 2/.style={fill=astro-green, fill opacity=0.18},
+  astro coordinate value 1/.style={font=\footnotesize, inner sep=1pt, text=astro-vermillion!80!black},
+  astro coordinate value 2/.style={font=\footnotesize, inner sep=1pt, text=astro-green!60!black},
+  astro coordinate label/.style={font=\scriptsize, inner sep=1.5pt},
+  astro coordinate compass/.style={font=\scriptsize\sffamily\bfseries, inner sep=1pt},
+  astro coordinate origin/.style={fill=black},
+  astro coordinate target/.style={fill=astro-vermillion, draw=black, line width=0.3pt},
+  astro coordinate target hidden/.style={fill=white, draw=astro-vermillion},
+  astro coordinate target label/.style={font=\footnotesize, inner sep=2pt},
+  astro map sky/.style={fill=astro-sky!5},
+  astro map frame/.style={draw=black, line width=0.7pt},
+  astro map grid/.style={draw=black!25, line width=0.25pt},
+  astro map number/.style={font=\tiny, inner sep=1.2pt, text=black!65},
+  astro map star/.style={fill=black!80},
+  astro map line/.style={draw=astro-blue!45, line width=0.3pt},
+  astro map title/.style={font=\small},
+  astro map milky way 1/.style={fill=astro-blue!14},
+  astro map milky way 2/.style={fill=astro-blue!20},
+  astro map milky way 3/.style={fill=astro-blue!26},
+  astro map milky way 4/.style={fill=astro-blue!32},
+  astro map milky way 5/.style={fill=astro-blue!38},
+  astro clock face/.style={fill=astro-sky!8, draw=black, line width=0.8pt},
+  astro clock tick/.style={draw=black, line width=0.4pt},
+  astro clock number/.style={font=\scriptsize, inner sep=0pt},
+  astro clock meridian/.style={draw=black, line width=1.1pt},
+  astro clock equinox/.style={draw=astro-blue, line width=0.8pt},
+  astro clock hour circle/.style={draw=astro-vermillion, line width=0.8pt},
+  astro clock arc time/.style={draw=astro-blue, line width=0.9pt, ->},
+  astro clock arc ra/.style={draw=astro-vermillion, line width=0.9pt, ->},
+  astro clock arc hour/.style={draw=astro-green!80!black, line width=0.9pt, ->},
+  astro clock arc time text/.style={font=\scriptsize, inner sep=1pt, fill=astro-sky!8, text=astro-blue},
+  astro clock arc ra text/.style={font=\scriptsize, inner sep=1pt, fill=astro-sky!8, text=astro-vermillion!85!black},
+  astro clock arc hour text/.style={font=\scriptsize, inner sep=1pt, fill=astro-sky!8, text=astro-green!60!black},
+  astro clock earth/.style={fill=astro-blue!50, draw=black, line width=0.4pt},
+  astro clock sun/.style={fill=astro-yellow, draw=astro-orange},
+  astro day orbit/.style={draw=black!55, line width=0.6pt, ->},
+  astro day sun/.style={fill=astro-yellow, draw=astro-orange, line width=0.6pt},
+  astro day earth/.style={fill=astro-sky!55, draw=black, line width=0.6pt},
+  astro day observer/.style={fill=astro-blue},
+  astro day observer 2/.style={fill=astro-vermillion},
+  astro day star ray/.style={draw=astro-blue, line width=0.7pt, ->},
+  astro day sun ray/.style={draw=astro-orange, line width=0.7pt},
+  astro day angle/.style={draw=astro-vermillion, line width=0.8pt, ->},
+  astro day label/.style={font=\footnotesize, inner sep=2pt},
+}
+% Werte
+\newcommand\astroSiderealTime[2][last]{\astro@call{siderealtime(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroFromSidereal[3][]{\astro@call{fromsidereal(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroPosition[3][]{\astro@call{position(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroTransform[2][]{\astro@call{transform(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+% Tabellen und Rechenwege
+\newcommand\astrosiderealtable[2][]{\astro@call{siderealtable(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrosiderealsteps[2][]{\astro@call{siderealsteps(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astropositions[3][]{\astro@call{positions(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrotransformsteps[2][]{\astro@call{transformsteps(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+% Bilder (in einer tikzpicture, Einheit cm)
+\newcommand\astrocoordsphere[3][]{\astro@call{coordsphere(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrocoordmap[3][]{\astro@call{coordmap(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrosiderealclock[3][]{\astro@call{siderealclock(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrosiderealday[1][]{\astro@call{siderealday(\astro@str{#1},'\hhgym@lg')}}
+\endinput

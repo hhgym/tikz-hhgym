@@ -54,6 +54,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | `solar` | Fleckenzyklus, Schmetterlingsdiagramm, Randverdunkelung, Parker-Spirale |
 | `sundial` | Zifferblätter für Sonnenuhren aller Art, Bauplan, Schattenstab, wahre Ortszeit |
 | `calendar` | Kalenderblätter, Mondkalender, Jahreskreis, Osterdatum, zwölf Kalender umrechnen |
+| `coordinates` | Sternzeit, Koordinaten von Himmelskörpern, Umrechnung zwischen sechs Systemen mit Rechenweg |
 
 ## Benötigt
 
