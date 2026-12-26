@@ -45,6 +45,7 @@ Defaults are set with \cs{skyset}\marg{options}.}
 \TOline{declination}{true}{\de{Bogen für die Deklination $\delta$}\en{arc for the declination $\delta$}}
 \TOline{hour angle}{false}{\de{Bogen für den Stundenwinkel $t$}\en{arc for the hour angle $t$}}
 \TOline{altaz}{false}{\de{Bögen für Höhe und Azimut}\en{arcs for altitude and azimuth}}
+\TOline{azimuth from}{south}{\de{Azimut ab Süden über Westen; \texttt{north}: ab Norden über Osten}\en{azimuth from south via west; \texttt{north}: from north via east}}
 \TOline{daily path}{false}{\de{Tagesbahn mit Auf- und Untergang und Kulmination}\en{diurnal path with rising, setting and culmination}}
 \TOline{ecliptic}{false}{\de{Ekliptik}\en{ecliptic}}
 \TOline{obliquity}{23.44}{\de{Schiefe der Ekliptik}\en{obliquity of the ecliptic}}
@@ -69,16 +70,16 @@ Defaults are set with \cs{skyset}\marg{options}.}
 \hhgymMacroSection{skyAltitude}
 \begin{NewMacroBox}{skyAltitude}{\oarg{Name}}
 \de{Höhe des Sterns in Grad (gerundet). Ebenso \cs{skyAzimuth}\oarg{Name}
-(Azimut ab Nord über Ost) und \cs{skyHourAngle}\oarg{Name}
+(Azimut ab Süden über Westen) und \cs{skyHourAngle}\oarg{Name}
 (Stundenwinkel). Ohne \meta{Name} gilt der Stern \texttt{star}.}
 \en{Altitude of the star in degrees (rounded). Likewise
-\cs{skyAzimuth}\oarg{name} (azimuth from north via east) and
+\cs{skyAzimuth}\oarg{name} (azimuth from south via west) and
 \cs{skyHourAngle}\oarg{name} (hour angle). Without \meta{name} the star
 \texttt{star} is used.}
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]
-\tikzEquatorialHorizontal[latitude=52.5, LST hours=4,
+\tikzEquatorialHorizontal[latitude=52.5, LST hours=7,
   hours, star={5.5}{20}, hour angle, altaz, radius=3.5]
 
 \de{Höhe}\en{altitude} \skyAltitude$^\circ$,
@@ -86,7 +87,7 @@ Defaults are set with \cs{skyset}\marg{options}.}
 \de{Stundenwinkel}\en{hour angle} \skyHourAngle$^\circ$.
 \end{tkzltxexample}
 \begin{center}\begin{minipage}{\linewidth}\centering
-\tikzEquatorialHorizontal[latitude=52.5, LST hours=4,
+\tikzEquatorialHorizontal[latitude=52.5, LST hours=7,
   hours, star={5.5}{20}, hour angle, altaz, radius=3.5]
 
 \de{Höhe}\en{altitude} \skyAltitude$^\circ$, \de{Azimut}\en{azimuth} \skyAzimuth$^\circ$,
@@ -128,7 +129,7 @@ reference frames and points and draws nothing itself. Inside, all
 \cs{celestial\dots} commands are available.}
 \begin{hhgymTable}
 \hhgymHead{\de{System}\en{frame}}{\de{Pol}\en{pole}}{\de{Koordinaten}\en{coordinates}}
-\TOenvline{horizontal}{Z}{\de{Azimut ab Nord über Ost, Höhe}\en{azimuth from north via east, altitude}}
+\TOenvline{horizontal}{Z}{\de{Azimut ab Süden über Westen, Höhe}\en{azimuth from south via west, altitude}}
 \TOenvline{hourangle}{P}{\de{Stundenwinkel (westwärts), Deklination}\en{hour angle (westwards), declination}}
 \TOenvline{equatorial}{P}{\de{Rektaszension ab \texttt{V}, Deklination}\en{right ascension from \texttt{V}, declination}}
 \TOenvline{ecliptic}{K}{\de{ekliptikale Länge ab \texttt{V}, Breite}\en{ecliptic longitude from \texttt{V}, latitude}}
@@ -659,7 +660,8 @@ solche, die nie aufgehen, werden so benannt.
 \ldots, \texttt{sunrise} der Nacht nach dem Datum aus, \texttt{night} und
 \texttt{dark} die Längen von Nacht und astronomischer Nacht.
 \cs{astroAltAz}\oarg{altitude|azimuth|airmass}\marg{\de{Zeitpunkt}\en{instant}}\marg{\de{Ziel}\en{target}}
-gibt den Ort am Himmel zu einem Zeitpunkt aus.}
+gibt den Ort am Himmel zu einem Zeitpunkt aus. Azimute zählen ab Süden über
+Westen, mit \cs{astroset}\texttt{\{azimuth from=north\}} ab Norden über Osten.}
 \en{Rising and setting, upper culmination and its altitude as well as the
 azimuth at rising and setting on the local day of the date (local midnight to
 local midnight) for the site of \cs{astroset}. Circumpolar targets and those
@@ -670,7 +672,8 @@ that never rise are named so.
 the night after the date, \texttt{night} and \texttt{dark} the lengths of the
 night and of the astronomical night.
 \cs{astroAltAz}\oarg{altitude|azimuth|airmass}\marg{instant}\marg{target}
-writes the position in the sky at an instant.}
+writes the position in the sky at an instant. Azimuths count from south via
+west, with \cs{astroset}\texttt{\{azimuth from=north\}} from north via east.}
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]
@@ -739,7 +742,8 @@ the sun path. In the southern hemisphere north is in the middle.}
 \TOline{hours}{solar}{\de{\texttt{solar} (WOZ) oder \texttt{zone}}\en{\texttt{solar} or \texttt{zone}}}
 \TOline{hour step}{1}{\de{Abstand der Stundenlinien in Stunden}\en{spacing of hour lines in hours}}
 \TOline{analemma}{\de{bei \texttt{zone}}\en{with \texttt{zone}}}{\de{Stundenlinien als ganze Jahresschleife}\en{hour lines as whole-year loops}}
-\TOline{horizon}{---}{\de{Horizontprofil \texttt{\{Azimut:Höhe, \dots\}}}\en{horizon profile \texttt{\{azimuth:altitude, \dots\}}}}
+\TOline{horizon}{---}{\de{Horizontprofil \texttt{\{Azimut:Höhe, \dots\}}, Azimut ab Süden über Westen, Osten auch als $-90$}\en{horizon profile \texttt{\{azimuth:altitude, \dots\}}, azimuth from south via west, east also as $-90$}}
+\TOline{azimuth from}{south}{\de{\texttt{north}: Azimute im Horizontprofil ab Norden über Osten}\en{\texttt{north}: azimuths in the horizon profile from north via east}}
 \TOline{hour labels, date labels, title}{true}{\de{Beschriftungen}\en{labels}}
 \TOline{xmin, xmax, ymax}{\de{automatisch}\en{automatic}}{\de{Achsenbereich}\en{axis range}}
 \TOline{width, height, axis}{12cm, 7cm}{\de{Größe, weitere pgfplots-Optionen}\en{size, further pgfplots options}}
@@ -759,8 +763,8 @@ the sun path. In the southern hemisphere north is in the middle.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \astrosunpath[site=sternwarte, hours=zone,
-    width=11cm, horizon={90:4, 120:14, 145:14,
-    160:3, 230:8, 260:2}]{2027}
+    width=11cm, horizon={-90:4, -60:14, -35:14,
+    -20:3, 50:8, 80:2}]{2027}
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -806,6 +810,7 @@ like a clock, then the loop gets a jump.}
 \OptHead
 \TOline{type}{sky}{\de{\texttt{sky} oder \texttt{eot}}\en{\texttt{sky} or \texttt{eot}}}
 \TOline{site, tz, dst}{\de{wie \cs{astroset}}, none}{\de{Ort, Zeitzone, Sommerzeit (\texttt{eu})}\en{site, time zone, summer time (\texttt{eu})}}
+\TOline{azimuth from}{south}{\de{\texttt{north}: Achse ab Norden über Osten}\en{\texttt{north}: axis from north via east}}
 \TOline{months, title}{true}{\de{Monatsmarken, Titel}\en{month marks, title}}
 \TOline{width, height, axis}{7cm, 9cm}{\de{Größe, weitere pgfplots-Optionen}\en{size, further pgfplots options}}
 \hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}

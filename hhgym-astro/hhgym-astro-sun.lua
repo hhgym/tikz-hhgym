@@ -126,10 +126,10 @@ return function(A, H)
     end
     return x, pos, lab
   end
-  local function horizon(spec)
+  local function horizon(spec, shift)
     local pts = {}
     for a, h in tostring(spec):gmatch("(%-?[%d%.]+)%s*:%s*(%-?[%d%.]+)") do
-      pts[#pts + 1] = { tonumber(a) % 360, tonumber(h) }
+      pts[#pts + 1] = { (tonumber(a) + shift) % 360, tonumber(h) }
     end
     if #pts == 0 then return nil end
     table.sort(pts, function(p, q) return p[1] < q[1] end)
@@ -204,7 +204,7 @@ return function(A, H)
     if m.axis then opts = opts .. "," .. K.stripbraces(tostring(m.axis)) end
     local out = { "\\begin{axis}[" .. opts .. "]" }
     -- Horizontprofil
-    local hz = m.horizon and horizon(K.stripbraces(tostring(m.horizon)))
+    local hz = m.horizon and horizon(K.stripbraces(tostring(m.horizon)), X.azshift(m, reg))
     if hz then
       local pts = {}
       for x = xmin, xmax, 1 do
@@ -377,7 +377,7 @@ return function(A, H)
     if kind == "sky" then
       opts = opts .. ", xlabel={" .. L(lang, "Azimut", "Azimuth") .. " (\\textdegree)}, ylabel={" ..
         L(lang, "Sonnenhöhe", "Solar altitude") .. " (\\textdegree)}, xticklabel={$\\pgfmathparse{mod(\\tick+" ..
-        (site.lat >= 0 and 0 or 180) .. ",360)}\\pgfmathprintnumber{\\pgfmathresult}$}"
+        ((site.lat >= 0 and 0 or 180) + X.azshift(m, reg)) .. ",360)}\\pgfmathprintnumber{\\pgfmathresult}$}"
     else
       opts = opts .. ", xlabel={" .. L(lang, "Zeitgleichung (min)", "Equation of time (min)") ..
         "}, ylabel={" .. L(lang, "Deklination", "Declination") .. " (\\textdegree)}"

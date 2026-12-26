@@ -13,7 +13,7 @@
 %% Fachgebiete als Bibliotheken: \usetikzastrolibrary{sky}
 %% (oder \usepackage[sky]{hhgym-astro}).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-astro}[2026/12/26 v0.19 Astronomie und Astrophysik mit TikZ]
+\ProvidesPackage{hhgym-astro}[2026/12/26 v0.20 Astronomie und Astrophysik mit TikZ]
 \RequirePackage{hhgym-base}[2026/12/26]
 \hhgym@useluacall
 \RequirePackage{tikz}
@@ -43,7 +43,12 @@
   uncertainty digits/.code={\edef\astro@pmdigits{#1}},
   language/.code={\edef\astro@language{#1}},
   site/.code={\edef\astro@site{\detokenize{#1}}},
+  azimuth from/.is choice,
+  azimuth from/south/.code={\def\astro@azfrom{south}},
+  azimuth from/north/.code={\def\astro@azfrom{north}},
 }
+% Zaehlung des Azimuts: ab Sueden ueber Westen oder ab Norden ueber Osten
+\def\astro@azfrom{south}
 \def\astro@site{berlin}
 \def\astro@sitestr{[==[\astro@site]==]}
 \newcommand\astroset[1]{\pgfqkeys{/astro}{#1}}
@@ -129,7 +134,7 @@
 \def\astro@str#1{[==[\detokenize{#1}]==]}
 % \astroanimate[<Optionen>]{<Startdatum>}{<Code mit \astrodate>}: Animation (Paket animate)
 \newcommand\astroanimate[3][]{\astro@call{animate(\astro@str{#2},\astro@str{#3},\astro@str{#1})}}
-\def\astro@regstr{[==[\astro@reg]==]}
+\def\astro@regstr{[==[\astro@reg set:azimuth=\astro@azfrom;;]==]}
 % Argument vor dem Detokenisieren expandieren (z. B. \foreach-Variable)
 \def\astro@estr#1{[==[\detokenize\expandafter{\expanded{#1}}]==]}
 \def\astro@mstr#1{[==[\detokenize\expandafter{#1}]==]}

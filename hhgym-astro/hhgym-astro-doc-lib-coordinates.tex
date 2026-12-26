@@ -6,6 +6,11 @@ den Rechenweg Schritt für Schritt und zeichnet die Systeme auf der Himmelskugel
 The library gives sidereal times and coordinates as values and tables, shows the working step by step, and draws the
 systems on the celestial sphere and on maps of the whole sky.}
 
+\de{Für die Beobachtung einer Nacht (Höhenkurven, Auf- und Untergang, Sternkarte, Sonnenstand) und für eigene Zeichnungen auf der Himmelskugel
+ist die Bibliothek \texttt{sky} da. Beide nutzen dieselben Orte, Ziele und Rechnungen und lassen sich zusammen laden.}\en{For observing a
+night (altitude curves, rising and setting, star chart, sun path) and for your own drawings on the celestial sphere there is the library
+\texttt{sky}. Both use the same places, targets and computations and can be loaded together.}
+
 \begin{tkzltxexample}[]
 \usepackage[coordinates]{hhgym-astro}
 \usetikzastrolibrary{coordinates}
@@ -16,7 +21,7 @@ systems on the celestial sphere and on maps of the whole sky.}
 \toprule
 \textrm{\de{System}\en{system}} & & & \de{Grundkreis und Nullpunkt}\en{base circle and origin}\\
 \midrule
-horizontal & $A$ & $h$ & \de{Horizont; Azimut von Norden über Osten}\en{horizon; azimuth from north through east}\\
+horizontal & $A$ & $h$ & \de{Horizont; Azimut von Süden über Westen, umschaltbar mit \texttt{azimuth from}}\en{horizon; azimuth from south through west, changed with \texttt{azimuth from}}\\
 hour angle & $H$ & $\delta$ & \de{Himmelsäquator; Stundenwinkel vom Meridian nach Westen}\en{celestial equator; hour angle from the meridian to the west}\\
 equatorial & $\alpha$ & $\delta$ & \de{Himmelsäquator; Rektaszension vom Frühlingspunkt nach Osten}\en{celestial equator; right ascension from the vernal equinox to the east}\\
 ecliptic & $\lambda$ & $\beta$ & \de{Ekliptik; Länge vom Frühlingspunkt nach Osten}\en{ecliptic; longitude from the vernal equinox to the east}\\
@@ -201,7 +206,7 @@ Sirius kulminiert um \astroFromSidereal[zone=Europe/Berlin]{2027-01-15}{Sirius}~
 \TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
 \TOline{zone}{UT}{\de{Zeitzone der Eingabe: \texttt{Europe/Berlin} oder Zahl}\en{time zone of the input: \texttt{Europe/Berlin} or a number}}
 \TOline{refraction}{false}{\de{Höhe mit Hebung durch die Lufthülle}\en{altitude raised by the atmosphere}}
-\TOline{azimuth from}{north}{\de{\texttt{south}: Azimut ab Süden zählen}\en{\texttt{south}: count the azimuth from the south}}
+\TOline{azimuth from}{south}{\de{\texttt{south}: Azimut ab Süden über Westen, \texttt{north}: ab Norden über Osten; für alle Befehle gemeinsam mit \cs{astroset}}\en{\texttt{south}: azimuth from south through west, \texttt{north}: from north through east; for all commands together with \cs{astroset}}}
 \TOline{centre}{\de{automatisch}\en{automatic}}{\de{Mond vom Ort (\texttt{topocentric}) oder von der Erdmitte (\texttt{geocentric}) aus; automatisch: Horizont und Stundenwinkel vom Ort, sonst Erdmitte}\en{Moon seen from the place (\texttt{topocentric}) or from the centre of the Earth (\texttt{geocentric}); automatic: horizon and hour angle from the place, otherwise from the centre}}
 \TOline{format}{\de{automatisch}\en{automatic}}{\de{\texttt{sexagesimal}, \texttt{hms}, \texttt{dms}, \texttt{hours}, \texttt{degrees}, \texttt{colon}, \texttt{raw}; automatisch: Rektaszension und Stundenwinkel in Stunden, sonst Grad}\en{\texttt{sexagesimal}, \texttt{hms}, \texttt{dms}, \texttt{hours}, \texttt{degrees}, \texttt{colon}, \texttt{raw}; automatic: right ascension and hour angle in hours, otherwise degrees}}
 \TOline{digits}{\de{automatisch}\en{automatic}}{\de{Nachkommastellen; automatisch: 2 bei Grad, volle Sekunden sonst}\en{decimals; automatic: 2 for degrees, full seconds otherwise}}
@@ -305,7 +310,7 @@ Sonne: \astroPosition[system=ecliptic date]{2027-01-15 21:30}{sun}.
 
 \begin{tkzexample}[]
 \astrotransformsteps[from=horizontal, to=equatorial date,
-  date=2027-01-15 21:30, azimuth from=south]{30 40}
+  date=2027-01-15 21:30, azimuth from=north]{210 40}
 \end{tkzexample}
 
 \subsection{\de{Himmelskugel und Himmelskarte}\en{Celestial sphere and sky map}}
@@ -321,7 +326,7 @@ Sonne: \astroPosition[system=ecliptic date]{2027-01-15 21:30}{sun}.
 \TOline{systems}{\{horizontal; equatorial date\}}{\de{gezeichnete Systeme, das erste steht waagerecht}\en{systems drawn, the first is horizontal}}
 \TOline{coords}{\de{erstes System}\en{first system}}{\de{System der Bögen}\en{system of the arcs}}
 \TOline{up}{\de{erstes System}\en{first system}}{\de{System, dessen Pol oben ist}\en{system whose pole is up}}
-\TOline{view}{\de{automatisch}\en{automatic}}{\de{Blickrichtung \texttt{\{Azimut\}\{Höhe\}}}\en{direction of view \texttt{\{azimuth\}\{elevation\}}}}
+\TOline{view}{\de{automatisch}\en{automatic}}{\de{Blickrichtung \texttt{\{Azimut\}\{Höhe\}}, beim Horizont wie in \texttt{celestialscene} von Süden über Osten}\en{direction of view \texttt{\{azimuth\}\{elevation\}}, for the horizon from south through east as in \texttt{celestialscene}}}
 \TOline{radius}{3}{\de{Größe in cm}\en{size in cm}}
 \TOline{values}{false}{\de{Zahlenwerte an den Bögen}\en{numbers at the arcs}}
 \TOline{arcs, sectors, fill}{true, true, true}{\de{Bögen, ihre Flächen, waagerechte Ebene}\en{arcs, their areas, horizontal plane}}
@@ -334,7 +339,7 @@ Sonne: \astroPosition[system=ecliptic date]{2027-01-15 21:30}{sun}.
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrocoordsphere{2027-01-15 21:30}{Sirius}
+  \astrocoordsphere{2027-01-16 00:30}{Sirius}
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -407,18 +412,22 @@ sind Drehungen der Himmelskugel; in den Rechenwegen stehen sie als Formeln der s
 The equation of the equinoxes $\Delta\psi\cos\varepsilon$ and the geographic longitude are added. All conversions between the systems
 are rotations of the celestial sphere; the workings show them as formulas of spherical trigonometry:}
 \begin{align*}
-\sin h &= \sin\varphi\sin\delta+\cos\varphi\cos\delta\cos H, & \tan A &= \frac{-\sin H}{\tan\delta\cos\varphi-\cos H\sin\varphi},\\
+\sin h &= \sin\varphi\sin\delta+\cos\varphi\cos\delta\cos H, & \tan A &= \frac{\sin H}{\cos H\sin\varphi-\tan\delta\cos\varphi},\\
 \sin\beta &= \cos\varepsilon\sin\delta-\sin\varepsilon\cos\delta\sin\alpha, & \tan\lambda &= \frac{\sin\alpha\cos\varepsilon+\tan\delta\sin\varepsilon}{\cos\alpha},\\
 \sin b &= \sin\delta_{\mathrm{P}}\sin\delta+\cos\delta_{\mathrm{P}}\cos\delta\cos(\alpha-\alpha_{\mathrm{P}}), & \tan(l_{\mathrm{P}}-l) &= \frac{\sin(\alpha-\alpha_{\mathrm{P}})}{\tan\delta\cos\delta_{\mathrm{P}}-\sin\delta_{\mathrm{P}}\cos(\alpha-\alpha_{\mathrm{P}})}.
 \end{align*}
-\de{Der galaktische Nordpol liegt bei $\alpha_{\mathrm{P}}=192{,}85948^\circ$, $\delta_{\mathrm{P}}=27{,}12825^\circ$ (J2000), der Himmelsnordpol hat die galaktische
+\de{Hier zählt $A$ ab Süden; ab Norden ist es um $180^\circ$ größer oder kleiner.
+
+Der galaktische Nordpol liegt bei $\alpha_{\mathrm{P}}=192{,}85948^\circ$, $\delta_{\mathrm{P}}=27{,}12825^\circ$ (J2000), der Himmelsnordpol hat die galaktische
 Länge $l_{\mathrm{P}}=122{,}93192^\circ$; der supergalaktische Pol liegt bei $l=47{,}37^\circ$, $b=6{,}32^\circ$.
 
 Verglichen mit der Bibliothek ERFA der IAU zu vier Zeitpunkten zwischen 1880 und 2045 weichen Sternzeiten um höchstens $0{,}5''$ ab, Umrechnungen
 fester Koordinaten um $0{,}5''$, die Sonne um rund $1''$ und der Mond um rund $10''$. Bei den Planeten bestimmen die Bahnelemente
 die Genauigkeit: Mars wich um knapp $1'$ ab, Jupiter und Saturn um knapp $7'$. Die Eigenbewegung
 der hellen Sterne ist berücksichtigt; bei eigenen Zielen gibt man sie mit \texttt{pm=\{RA~Dec\}} in Bogensekunden je Jahr an.
-Die Weltzeit steht für UT1, das weniger als \SI{1}{\second} von der Uhrzeit abweicht.}\en{The north galactic pole lies at $\alpha_{\mathrm{P}}=192.85948^\circ$, $\delta_{\mathrm{P}}=27.12825^\circ$ (J2000), the north celestial pole has the galactic
+Die Weltzeit steht für UT1, das weniger als \SI{1}{\second} von der Uhrzeit abweicht.}\en{Here $A$ counts from the south; from the north it is larger or smaller by $180^\circ$.
+
+The north galactic pole lies at $\alpha_{\mathrm{P}}=192.85948^\circ$, $\delta_{\mathrm{P}}=27.12825^\circ$ (J2000), the north celestial pole has the galactic
 longitude $l_{\mathrm{P}}=122.93192^\circ$; the supergalactic pole lies at $l=47.37^\circ$, $b=6.32^\circ$.
 
 Compared with the ERFA library of the IAU at four instants between 1880 and 2045, sidereal times differ by at most $0.5''$, conversions
@@ -513,6 +522,6 @@ Universal time stands for UT1, which differs from clock time by less than \SI{1}
   astro coordinate arc 1/.style={draw=black, line width=1.6pt},
   astro coordinate sector 1/.style={fill=gray, fill opacity=0.3}}
 \begin{tikzpicture}
-  \astrocoordsphere[radius=2.5, systems=horizontal]{2027-01-15 21:30}{Sirius}
+  \astrocoordsphere[radius=2.5, systems=horizontal]{2027-01-16 00:30}{Sirius}
 \end{tikzpicture}}
 \end{tkzexample}

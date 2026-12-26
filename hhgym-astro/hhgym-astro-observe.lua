@@ -89,6 +89,13 @@ return function(A, H)
     if m.tz then s.tz = K.eval(m.tz) or 0 end
     return s
   end
+  -- Zaehlung des Azimuts: Option "azimuth from", sonst \astroset. Intern gilt ueberall
+  -- Norden ueber Osten; azshift ist die Differenz zur Angabe (0 oder 180)
+  local function azshift(m, reg)
+    local v = K.trim(tostring(m and m["azimuth from"] or tostring(reg or ""):match("set:azimuth=(%a+);;") or "south"))
+    if v ~= "south" and v ~= "north" then error("azimuth from=" .. v .. " unbekannt (south, north)", 0) end
+    return v == "south" and 180 or 0
+  end
   -- Uhrzeit (jd) als Zeichenkette in UT oder Zonenzeit
   local function clock(jd, tz, suffix)
     if not jd then return "--" end
@@ -119,7 +126,7 @@ return function(A, H)
     field = K.trim(field or "rise")
     if field == "altitude" then return r.altitude and (fmtnum(r.altitude, 1, lang) .. "\\textdegree") or "--" end
     if field == "azrise" or field == "azset" then
-      local v = r[field]; return v and (fmtnum(v, 0, lang) .. "\\textdegree") or "--"
+      local v = r[field]; return v and (fmtnum(floor((v + azshift(nil, reg)) % 360 + 0.5) % 360, 0, lang) .. "\\textdegree") or "--"
     end
     if (field == "rise" or field == "set") and not r[field] then
       if r.always == true then return L(lang, "zirkumpolar", "circumpolar") end
@@ -145,7 +152,7 @@ return function(A, H)
     local tg = O.target(target, reg)
     local alt, az = O.altaz(tg, A.jdof(date), site)
     field = K.trim(field or "altitude")
-    if field == "azimuth" then return fmtnum(az, 1, lang) .. "\\textdegree" end
+    if field == "azimuth" then return fmtnum(floor((az + azshift(nil, reg)) % 360 * 10 + 0.5) / 10 % 360, 1, lang) .. "\\textdegree" end
     if field == "airmass" then local x = O.airmass(alt); return x and fmtnum(x, 2, lang) or "--" end
     return fmtnum(alt, 1, lang) .. "\\textdegree"
   end)
@@ -664,6 +671,6 @@ return function(A, H)
   A.observable = guard(function(reg, year, list, spec, defsite, lang) return yearplot("time", reg, year, list, spec, defsite, lang) end)
   -- Hilfen fuer hhgym-astro-sun.lua
   A._obs = { guard = guard, L = L, f3 = f3, fmtnum = fmtnum, COLORS = COLORS, DASH = DASH,
-    siteof = siteof, clock = clock, tzlabel = tzlabel, datelabel = datelabel, yearaxis = yearaxis,
+    siteof = siteof, azshift = azshift, clock = clock, tzlabel = tzlabel, datelabel = datelabel, yearaxis = yearaxis,
     MONTHS = MONTHS }
 end

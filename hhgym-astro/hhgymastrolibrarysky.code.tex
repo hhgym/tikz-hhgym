@@ -96,6 +96,7 @@
   zenith length/.store in=\sky@zlen,
   pole length/.store in=\sky@plen,
   language/.store in=\sky@language,
+  azimuth from/.code={\pgfqkeys{/astro}{azimuth from={#1}}},
   .unknown/.code={%
     \ifx\pgfkeysnovalue#1\relax
       \edef\sky@scene{\unexpanded\expandafter{\sky@scene}\pgfkeyscurrentname,}%
@@ -168,14 +169,22 @@
   \endspherescene
 }
 
+% Azimut ab Sueden ueber Westen oder ab Norden ueber Osten (azimuth from)
+\def\sky@setaz{%
+  \def\sky@tmp{south}%
+  \ifx\astro@azfrom\sky@tmp
+    \def\sky@azzero{S}\def\sky@azshift{180}%
+  \else
+    \def\sky@azzero{N}\def\sky@azshift{0}%
+  \fi}
 % Horizontsystem = Weltsystem: x -> Sueden, y -> Osten, z -> Zenit
 \def\sky@setup{%
   \geoPoint{Z}{0,90}\geoPoint{Nadir}{0,-90}%
   \geoPoint{S}{0,0}\geoPoint{E}{90,0}\geoPoint{N}{180,0}\geoPoint{W}{270,0}%
-  \geoFrame[left]{horizontal}{Z}{N}%
-  \geoPoint[frame=horizontal]{P}{0,\sky@lat}%
+  \sky@setaz\geoFrame[left]{horizontal}{Z}{\sky@azzero}%
+  \geoPoint[frame=horizontal]{P}{\sky@azshift,\sky@lat}%
   \geoAntipode{PS}{P}%
-  \geoPoint[frame=horizontal]{Q}{180,90-(\sky@lat)}%
+  \geoPoint[frame=horizontal]{Q}{180-\sky@azshift,90-(\sky@lat)}%
   \geoFrame[left]{hourangle}{P}{Q}%
   \geoPoint[frame=hourangle]{V}{\sky@lst,0}%
   \geoFrame{equatorial}{P}{V}%
@@ -234,6 +243,9 @@
 \def\sky@astro#1{%
   \hhgym@luacall{hhgym-base-astro}{texhz(\fpeval{\sky@lst},\sky@ra,\sky@dec,\fpeval{\sky@lat})}%
   \expandafter\sky@sethz\hhgym@result\@nil
+  \ifnum\sky@azshift>0
+    \edef\sky@az{\fpeval{\sky@az<180?\sky@az+180:\sky@az-180}}%
+  \fi
   \sky@setval{#1-H}{\sky@H}\sky@setval{#1-alt}{\sky@alt}%
   \sky@setval{#1-az}{\sky@az}%
   \expandafter\xdef\csname sky@H@#1\endcsname{\sky@H}%
@@ -268,7 +280,7 @@
   \geoPoint[frame=horizontal]{#2-altmid}{\sky@get{az}{#2},\fpeval{\sky@get{alt}{#2}/2}}%
   \sky@label[sky label,sky altitude label]{#2-altmid}{\skyTextAltitude}}
 \newcommand\sky@azarccmd[2][]{%
-  \geoCircleArc[sky azimuth,cw,#1]{Z}{N}{#2-hz}%
+  \geoCircleArc[sky azimuth,cw,#1]{Z}{\sky@azzero}{#2-hz}%
   \geoPoint[frame=horizontal]{#2-azmid}{\fpeval{\sky@get{az}{#2}/2},0}%
   \sky@label[sky label,sky azimuth label]{#2-azmid}{\skyTextAzimuth}}
 % Tagesbahn mit Auf-/Untergang und Kulminationen
@@ -304,7 +316,7 @@
 \newcommand\sky@horizoncmd[1][]{%
   \ifsky@horizonfill\geoDisc[sky horizon fill]{Z}{90}\fi
   \geoPolarCircle[sky horizon,#1]{Z}%
-  \geoPoint[frame=horizontal]{hzlabel}{215,0}%
+  \geoPoint[frame=horizontal]{hzlabel}{215-\sky@azshift,0}%
   \sky@label[sky label]{hzlabel}{\skyTextHorizon}}
 \newcommand\sky@primemercmd[1][]{%
   \geoMeridian[frame=equatorial,sky prime meridian,cut=Z,cut style=none,#1]{0}{-90}{90}%

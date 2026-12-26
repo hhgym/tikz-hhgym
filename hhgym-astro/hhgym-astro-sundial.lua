@@ -32,7 +32,12 @@ return function(A, H)
     if m.lon then site.lon = K.eval(m.lon) end
     kind = K.trim(kind)
     if kind == "" then kind = "horizontal" end
-    local fc = m.facing and (DIR[K.trim(tostring(m.facing)):lower()] or K.eval(m.facing))
+    local fc = m.facing and DIR[K.trim(tostring(m.facing)):lower()]
+    if m.facing and not fc then
+      fc = K.eval(m.facing)
+      if not fc then error("facing=" .. tostring(m.facing) .. " unbekannt", 0) end
+      fc = (fc + X.azshift(m, reg)) % 360
+    end
     local zone
     if m.zone then
       zone = TZ.zone(K.trim(tostring(m.zone)))

@@ -48,7 +48,7 @@ return function(A, H)
     local centre = m.centre and K.trim(tostring(m.centre))
     if centre and centre ~= "topocentric" and centre ~= "geocentric" then error("centre=" .. centre .. " unbekannt", 0) end
     return { jd = jd, site = site, zone = zone, refraction = K.bool(m.refraction, false), centre = centre,
-      south = K.trim(tostring(m["azimuth from"] or "north")) == "south" }
+      south = X.azshift(m, reg) == 180 }
   end
   -- erster Schalter ohne Wert, der in names steht
   local function flag(spec, names, default)
@@ -543,7 +543,7 @@ return function(A, H)
   -- Himmelskugel mit den Grundkreisen der Systeme und den Koordinaten eines Ziels
   ---------------------------------------------------------------------------
   local function hand(M) return V.dot(V.cross(M[1], M[2]), M[3]) end
-  local ORIGIN = { horizontal = "N", equatorial = "$\\Upsilon$", ecliptic = "$\\Upsilon$" }
+  local ORIGIN = { equatorial = "$\\Upsilon$", ecliptic = "$\\Upsilon$" }
   A.coordsphere = guard(function(reg, date, list, spec, defsite, lang)
     local m = K.parse(spec).map
     local c = context(reg, date, m, defsite)
@@ -552,9 +552,13 @@ return function(A, H)
     local sys = systems(m.systems, m, "horizontal; equatorial date")
     local main = m.coords and C.system(m.coords, m.epoch) or sys[1]
     local up = m.up and C.system(m.up, m.epoch) or sys[1]
-    local U = C.frame(up, c)
+    -- Blickrichtung beim Horizont immer von Sueden ueber Osten, wie in celestialscene
+    local cu = {}
+    for k, v in pairs(c) do cu[k] = v end
+    cu.south = true
+    local U = C.frame(up, cu)
     if hand(U) < 0 then U = { U[1], V.scale(-1, U[2]), U[3] } end
-    local az, el = View.angles(m.view, up.key == "horizontal" and (c.south and 25 or 205) or (up.key == "hourangle" and -35 or 30), 22)
+    local az, el = View.angles(m.view, up.key == "horizontal" and 25 or (up.key == "hourangle" and -35 or 30), 22)
     local vw = View.new { az = az, el = el, scale = R }
     -- Einheitsvektor im System s -> Bild
     local cache = {}
@@ -677,7 +681,7 @@ return function(A, H)
       T.block(x, y, 0.06)
       text(0, "astro coordinate target label", x, y, tname(tg, lang), 8, around(x))
     end
-    if ORIGIN[main.key] and main.key ~= "horizontal" then
+    if ORIGIN[main.key] then
       nodes[#nodes + 1] = "\\path[astro coordinate origin] " .. P(o0) .. " circle[radius=0.06];"
       local x, y = vw.proj(o0)
       text(1, "astro coordinate label", x, y, ORIGIN[main.key], 8, { "north", "north east", "north west" })

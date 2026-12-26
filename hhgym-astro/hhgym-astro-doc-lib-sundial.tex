@@ -35,7 +35,7 @@ analemmatic & \de{Stundenpunkte auf einer Ellipse; ein Mensch auf der Datumsskal
 \OptHead
 \TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
 \TOline{radius}{3.5}{\de{Größe in cm}\en{size in cm}}
-\TOline{facing}{S}{\de{Richtung der Wand: \texttt{SW} oder Azimut in Grad}\en{direction of the wall: \texttt{SW} or azimuth in degrees}}
+\TOline{facing}{S}{\de{Richtung der Wand: \texttt{SW} oder Azimut in Grad ab Süden über Westen (\texttt{45}); mit \texttt{azimuth from=north} ab Norden über Osten}\en{direction of the wall: \texttt{SW} or azimuth in degrees from south through west (\texttt{45}); with \texttt{azimuth from=north} from north through east}}
 \TOline{tilt}{---}{\de{Neigung bei \texttt{plane}: 0 waagerecht, 90 senkrecht}\en{inclination for \texttt{plane}: 0 horizontal, 90 vertical}}
 \TOline{shape}{circle}{\texttt{circle}, \texttt{square}, \texttt{rectangle}}
 \TOline{plate width, plate height}{\de{automatisch}\en{automatic}}{\de{Maße der Platte}\en{size of the plate}}
@@ -66,7 +66,7 @@ analemmatic & \de{Stundenpunkte auf einer Ellipse; ein Mensch auf der Datumsskal
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrosundial[facing=225, shape=square, radius=3, time=zone,
+  \astrosundial[facing=45, shape=square, radius=3, time=zone,
     analemma=all]{vertical}
 \end{tikzpicture}
 \end{tkzexample}
